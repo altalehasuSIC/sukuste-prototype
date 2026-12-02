@@ -47,6 +47,12 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .b-Ginko{border-top-color:#00897b}.b-Kosuzu{border-top-color:#8d6e63}.b-Hime{border-top-color:#f06292}.b-Seras{border-top-color:#512da8}.b-Izumi{border-top-color:#283593}.b-Free{border-top-color:#78909c}
 .waitbanner{background:#d32f2f;color:#fff;text-align:center;font-weight:bold;border-radius:10px;padding:6px;font-size:.8rem;margin:5px 0;animation:glowp .7s infinite alternate}
 .waitbtn{background:#fff;color:#d32f2f;border-radius:16px;padding:3px 14px;margin-left:8px}
+.waitband{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);background:rgba(18,14,26,.8);color:#fff;text-align:center;padding:9px 6px;font-size:1.3rem;font-weight:bold;letter-spacing:2px;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;border-top:2px solid rgba(255,255,255,.4);border-bottom:2px solid rgba(255,255,255,.4)}
+.waitband .waitbtn{color:#b71c1c;margin-left:0;font-size:.75rem;letter-spacing:0}
+button.pill{cursor:pointer;font-family:inherit}
+.pilegrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pileitem{width:56px;text-align:center}
+.pileitem .pilename{font-size:.52rem;line-height:1.25;color:#555;margin-top:1px;word-break:break-all}
 .ctbanner{background:#37474f;color:#ffe082;text-align:center;font-weight:bold;border-radius:10px;padding:4px;font-size:.75rem;margin:5px 0}
 .absbanner{background:linear-gradient(90deg,#283593,#7b1fa2);color:#fff;text-align:center;font-weight:bold;border-radius:10px;padding:4px;font-size:.72rem;margin:5px 0}
 .lovebar{background:linear-gradient(90deg,#101014,#23202b);border:2.5px solid #ff9800;border-radius:14px;color:#fff;display:flex;align-items:baseline;gap:6px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -59,9 +65,9 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .chibi{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:1.05rem;border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .c-Kaho{background:#f57c00}.c-Sayaka{background:#1565c0}.c-Rurino{background:#c2185b}.c-Kozue{background:#2e7d32}.c-Tsuzuri{background:#6a1b9a}.c-Megumi{background:#f9a825}
 .c-Ginko{background:#00897b}.c-Kosuzu{background:#8d6e63}.c-Hime{background:#f06292}.c-Seras{background:#512da8}.c-Izumi{background:#283593}.c-Sachi{background:#607d8b}.c-Group{background:#4e342e}
-.heartbox{background:rgba(10,10,18,.72);color:#fff;border-radius:12px;padding:3px 14px;text-align:center;white-space:nowrap;border:1.5px solid rgba(255,255,255,.35)}
-.heartbox .hn{font-size:1.3rem;font-weight:bold;color:#ff9ec8}
-.heartbox .hs{font-size:.62rem;opacity:.9}
+.heartbox{background:rgba(10,10,18,.72);color:#fff;border-radius:10px;padding:2px 9px;text-align:center;white-space:nowrap;border:1.5px solid rgba(255,255,255,.35)}
+.heartbox .hn{font-size:.95rem;font-weight:bold;color:#ff9ec8}
+.heartbox .hs{font-size:.6rem;opacity:.9}
 /* ===== 本家風レイアウト（アーチ進行バー／ステージ上パネル／円形ゲージ／ピル／扇形手札） ===== */
 .archbar{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .archbtn{background:linear-gradient(180deg,#607d8b,#37474f);color:#fff;border-radius:13px;padding:5px 11px;font-size:.64rem;min-height:27px;flex:none;box-shadow:0 2px 4px rgba(0,0,0,.3)}
@@ -172,7 +178,8 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="songline" id="ui-song"></div>
 <div class="stagefaces" id="ui-chibis"></div>
 <div class="gainpop" id="ui-pop"></div>
-<div class="heartrow"><div class="heartbox"><span class="hn">♥ <span id="ui-hearts">0</span></span> <span class="hs">/ <span id="ui-cap">100</span>（タップで回収）<br>アトラクト合計 +<span id="ui-attr">0</span>%</span></div>
+<div class="waitband hidden" id="ui-waitband"><span>⏱ WAITING...</span><button class="waitbtn" id="btn-resume">再開</button></div>
+<div class="heartrow"><div class="heartbox"><span class="hn">♥ <span id="ui-hearts">0</span></span> <span class="hs">/ <span id="ui-cap">100</span>　♡ +<span id="ui-attr">0</span>%</span></div>
 <div class="voltgauge"><svg viewBox="0 0 64 64"><circle class="ringbg" cx="32" cy="32" r="27"></circle><circle class="ringfg" id="volt-ring" cx="32" cy="32" r="27"></circle></svg><div class="ring-in"><div class="vg-l">VOLTAGE</div><div class="vg-v" id="ui-volt2">0</div></div></div></div>
 </div>
 <div class="autopanel"><div class="ap-t">AUTO</div><button class="btn-sub" id="btn-wait"></button><div class="ap-s">♥ HEART<br>ステージを<br>タップで回収</div></div>
@@ -186,8 +193,8 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="graphwrap"><div class="glabels"><span>▶ START</span><span id="ui-sec"></span><span>GOAL ●</span></div><canvas id="ui-graph" width="300" height="52"></canvas><div class="secticks"></div><div class="feverzone" id="fever-zone"></div><div class="voltline"><span>VOLTAGE Lv.<b id="ui-volt">0</b>（Pt <span id="ui-voltpt">0</span>）</span><span>ムード <b id="ui-mood"></b></span></div></div>
 <div class="gauge"><div class="ring"><svg viewBox="0 0 64 64"><circle class="ringbg" cx="32" cy="32" r="27"></circle><circle class="ringfg aring" id="ap-ring" cx="32" cy="32" r="27"></circle></svg><div class="ring-in"><div class="g-l">AP</div><div class="g-v" id="ui-ap">0</div></div></div><div class="g-s">/ 20</div></div>
 </div>
-<div class="countrow"><span class="pill">山札 <span id="ui-deck"></span></span><span class="pill">手札 <span id="ui-handn"></span> ／ 捨札 <span id="ui-discard"></span></span></div>
-<div class="detail" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。スキル使用後はクールタイム（1秒）中、次のスキルは出せません（SPは使用可）。</div>
+<div class="countrow"><button class="pill" id="pill-deck">山札 <span id="ui-deck"></span> ▾</button><span class="pill">手札 <span id="ui-handn"></span></span><button class="pill" id="pill-discard">捨札 <span id="ui-discard"></span> ▾</button></div>
+<div class="detail hidden" id="ui-detail"></div>
 <div class="handarea" id="ui-hand"></div>
 <div class="logline" id="ui-lastlog"></div>
 </div>
@@ -790,8 +797,9 @@ function renderLive(){ if(!S)return; const st=S.stage;
  $("ui-sec").textContent=`${S.secIdx+1}セクション目${isFever()?" FEVER":""}`;
  $("ui-mood").textContent=(S.mood>0?"ハッピー":S.mood<0?"メロウ":"ニュートラル")+Math.abs(Math.round(S.mood));
  $("ui-ap").textContent=S.apInfSec?"∞":Math.floor(S.ap);
- $("ui-wait").innerHTML=S.waiting?`<div class="waitbanner">AUTO WAIT 停止中（SPは使用可）<button class="waitbtn" id="btn-resume">再開</button></div>`:"";
- const rb=$("btn-resume"); if(rb)rb.onclick=()=>{S.waiting=false; S.waitCycle=0; renderLive();};
+ $("ui-wait").innerHTML="";
+ const wb=$("ui-waitband"); if(wb)wb.classList.toggle("hidden",!S.waiting);
+ const rb=$("btn-resume"); if(rb)rb.onclick=e=>{ if(e&&e.stopPropagation)e.stopPropagation(); S.waiting=false; S.waitCycle=0; renderLive(); };
  $("ui-ct").innerHTML=S.ct>0?`<div class="ctbanner">クールタイム ${S.ct.toFixed(1)}秒（SPは使用可）</div>`:(S.lock>0?`<div class="ctbanner">メンタルダウン回復中 ${S.lock.toFixed(1)}秒</div>`:"");
  let abs=""; if(S.absorbAttr)abs+=`アトラクト吸収中：${Math.floor(S.absorbAttr.pool)}% `;
  if(S.absorbHeat)abs+=`ヒートアップ吸収中：${Math.floor(S.absorbHeat.pool)}% `;
@@ -836,7 +844,14 @@ function renderUsage(){ const st=S.stage;
  $("res-usage").innerHTML=st.members.map(m=>{ const cells=[m[1],m[2]].filter(Boolean).map(def=>faceHTML(def,{w:52,h:72,cnt:S.usage[def]||0,sub:"×"+(S.usage[def]||0)})).join("");
   return `<div class="memblock b-${m[0]}"><div class="mn">${MEMNAME[m[0]]}</div><div class="faces">${cells}</div></div>`; }).join("")+
   `<div class="memblock b-Free"><div class="mn">FREE枠</div><div class="faces">${st.free.map(def=>faceHTML(def,{w:52,h:72,cnt:S.usage[def]||0,sub:"×"+(S.usage[def]||0)})).join("")}</div></div>`; }
+function showPile(which){ if(!S)return; const pile=which==="deck"?S.deck:S.discard; const label=which==="deck"?"山札":"捨て札";
+ const items=pile.map(inst=>{ const c=cardOf(inst); return `<div class="pileitem">${faceHTML(inst.def,{w:52,h:72})}<div class="pilename">${c.member}［${c.name}］</div></div>`; }).join("");
+ $("modal-box").innerHTML=`<h2>${label}（${pile.length}枚）</h2>${pile.length?`<div class="pilegrid">${items}</div>`:`<div class="note" style="text-align:center">${label}は空です。</div>`}
+ <button class="btn-main" style="width:100%;margin-top:10px" onclick="document.getElementById('modal').classList.add('hidden')">閉じる</button>`;
+ $("modal").classList.remove("hidden"); }
 /* ===== イベント ===== */
+$("pill-deck").onclick=()=>showPile("deck");
+$("pill-discard").onclick=()=>showPile("discard");
 $("btn-start").onclick=startLive;
 $("btn-quit").onclick=()=>{ if(S){S.playing=false;} $("scr-live").classList.add("hidden"); $("scr-home").classList.remove("hidden"); renderHome(); };
 $("btn-back").onclick=()=>{ $("scr-result").classList.add("hidden"); $("scr-home").classList.remove("hidden"); renderHome(); };

@@ -60,7 +60,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .songline{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:.7rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:bold}
 .gainpop{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:1.05rem;font-weight:bold;color:#ff4081;text-shadow:0 0 8px #fff,0 2px 2px rgba(0,0,0,.3);white-space:nowrap}
 .statusrow{display:flex;gap:6px;align-items:stretch}
-.circle{width:70px;height:70px;flex:none;background:radial-gradient(circle at 50% 38%,#546e7a,#37474f 75%);color:#fff;border-radius:50%;text-align:center;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #eceff1;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.circle{width:70px;height:70px;flex:none;background:conic-gradient(var(--gc,#26a69a) var(--p,100%),#37474f 0);color:#fff;border-radius:50%;text-align:center;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid #eceff1;box-shadow:0 2px 6px rgba(0,0,0,.3);text-shadow:0 1px 3px rgba(0,0,0,.55)}
 .circle .cl{font-size:.58rem;letter-spacing:1px;opacity:.85}
 .circle .cv{font-size:1.15rem;font-weight:bold;line-height:1.1}
 .circle .cs{font-size:.58rem;opacity:.8}
@@ -109,6 +109,16 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .glab{position:absolute;font-size:.52rem;color:rgba(255,255,255,.6);font-weight:bold;pointer-events:none;z-index:2}
 .gl-start{left:7px;bottom:17px}
 .gl-goal{right:7px;top:5px}
+/* ハート/アトラクト表示のコンパクト化 */
+.heartrow .heartbox{flex-direction:row;align-items:center;justify-content:center;gap:5px;padding:2px 8px}
+.heartbox .hn{font-size:1rem}
+.heartbox .hs{font-size:.58rem}
+/* 山札・捨て札モーダル */
+.pill.clickable{cursor:pointer}
+.pill .seg{cursor:pointer;border-bottom:1px dotted #4e2600}
+.pilegrid{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.pileitem{width:58px;text-align:center;line-height:0}
+.pileitem .pn{font-size:.52rem;color:#555;line-height:1.25;margin-top:1px}
 /* ===== リザルト ===== */
 .rep-head{text-align:center}
 .rep-head .tt{font-size:.72rem;color:#888;letter-spacing:2px}
@@ -150,16 +160,16 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="gainpop" id="ui-pop"></div>
 </div>
 <div class="heartrow">
-<div class="heartbox"><span class="hn">♥ <span id="ui-hearts">0</span></span> <span class="hs">（<span id="ui-cap">50</span>個で自動回収／タップでも回収可）<br>アトラクト合計 +<span id="ui-attr">0</span>%</span></div>
+<div class="heartbox"><span class="hn">♥ <span id="ui-hearts">0</span></span><span class="hs">（<span id="ui-cap">50</span>個で自動回収） ♡ +<span id="ui-attr">0</span>%</span></div>
 <div class="voltgauge" id="ui-voltgauge"><div class="vgin"><span class="vgl">VOLTAGE</span><span class="vgv">Lv.<b id="ui-volt">0</b></span><span class="vgp">Pt <span id="ui-voltpt">0</span></span></div></div>
 </div>
 <div class="statusrow">
-<div class="circle"><div class="cl">MENTAL</div><div class="cv" id="ui-mental">100</div><div class="mgauge"><div class="mfill" id="ui-mfill"></div></div><div class="cs">プロテクト <span id="ui-protect">0</span>%</div></div>
+<div class="circle" id="ui-mentalc" style="--gc:#00e676"><div class="cl">MENTAL</div><div class="cv" id="ui-mental">100</div><div class="mgauge"><div class="mfill" id="ui-mfill"></div></div><div class="cs">プロテクト <span id="ui-protect">0</span>%</div></div>
 <div class="graphwrap"><canvas id="ui-graph" width="300" height="52"></canvas><span class="glab gl-start">START</span><span class="glab gl-goal">GOAL</span><div class="voltline"><span id="ui-sec"></span><span>ムード <b id="ui-mood"></b></span></div></div>
-<div class="circle"><div class="cl">AP</div><div class="cv" id="ui-ap">0</div><div class="cs">/ 10</div></div>
+<div class="circle" id="ui-apc" style="--gc:#ffb300"><div class="cl">AP</div><div class="cv" id="ui-ap">0</div><div class="cs">/ 10</div></div>
 </div>
-<div class="pills"><span class="pill">山札 <b id="ui-deck"></b></span><span class="pill">手札 <b id="ui-handcount">0</b> ／ 捨札 <b id="ui-discard"></b></span></div>
-<div class="detail" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。</div>
+<div class="pills"><span class="pill clickable" id="pill-deck">山札 <b id="ui-deck"></b> ▾</span><span class="pill">手札 <b id="ui-handcount">0</b> ／ <span class="seg" id="pill-discard">捨札 <b id="ui-discard"></b> ▾</span></span></div>
+<div class="detail hidden" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。</div>
 <div class="handarea" id="ui-hand"></div>
 <div class="logline" id="ui-lastlog"></div>
 </div>
@@ -592,8 +602,26 @@ function gauges(){
   var f=document.getElementById("ui-archfill");if(f&&f.style)f.style.width=Math.max(0,Math.min(100,G.time/(typeof SONG_SEC!=="undefined"?SONG_SEC:120)*100))+"%";
   var vg=document.getElementById("ui-voltgauge");if(vg&&vg.style&&vg.style.setProperty&&typeof voltLv==="function")vg.style.setProperty("--vp",(voltLv()/20*100)+"%");
   var hc=document.getElementById("ui-handcount");if(hc)hc.textContent=G.hand?G.hand.length:0;
+  var mc=document.getElementById("ui-mentalc");if(mc&&mc.style&&mc.style.setProperty)mc.style.setProperty("--p",Math.max(0,Math.min(100,G.mental))+"%");
+  var ac=document.getElementById("ui-apc");if(ac&&ac.style&&ac.style.setProperty)ac.style.setProperty("--p",(Math.max(0,Math.min(10,G.ap))/10*100)+"%");
  }catch(e){}
 }
+function pileHTML(list){
+ if(!list||!list.length)return '<p class="note" style="text-align:center">（なし）</p>';
+ return '<div class="pilegrid">'+list.map(function(inst){var c=cardById(inst.id);return '<div class="pileitem">'+faceHTML(c,{w:52,fs:9})+'<div class="pn">［'+c.name+'］<br>'+c.member+'</div></div>'}).join("")+"</div>";
+}
+function showPile(which){
+ try{
+  if(typeof showModal!=="function")return;
+  var isDeck=which==="deck";
+  if(typeof G==="undefined"||!G||!G.playing){showModal("<h2>"+(isDeck?"山札":"捨て札")+'</h2><p class="note" style="text-align:center">ライブ中のみ表示できます。</p><button class="btn-main" style="width:100%;margin-top:10px" onclick="hideModal()">閉じる</button>');return}
+  var list=isDeck?G.deck:G.discard;
+  showModal("<h2>"+(isDeck?"山札（残り"+list.length+"枚）":"捨て札（"+list.length+"枚）")+"</h2>"+pileHTML(list)+'<button class="btn-main" style="width:100%;margin-top:10px" onclick="hideModal()">閉じる</button>');
+ }catch(e){}
+}
+try{var pd=document.getElementById("pill-deck");if(pd)pd.onclick=function(){showPile("deck")}}catch(e){}
+try{var pds=document.getElementById("pill-discard");if(pds)pds.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();showPile("discard")}}catch(e){}
+try{window.__showPile=showPile}catch(e){}
 try{var mb=document.getElementById("btn-menu");if(mb)mb.onclick=function(){if(typeof showModal==="function")showModal('<h2>メニュー</h2><p class="note">● ハートは50個で自動回収（ステージをタップでも回収可）。<br>● カードはタップで選択、もう一度タップで発動。<br>● ムードが一致した使えるカードは光ります。AP不足のカードはグレー表示です。</p><button class="btn-main" style="width:100%;margin-top:10px" onclick="hideModal()">閉じる</button>')}}catch(e){}
 setInterval(function(){buildFaces();fanHand();gauges()},150);
 })();
