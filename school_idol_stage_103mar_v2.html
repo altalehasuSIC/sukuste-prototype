@@ -70,9 +70,10 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .sprow{display:flex;gap:6px;margin:6px 0}
 .spbtn{flex:1;background:linear-gradient(90deg,#ffd700,#ff9800);color:#4e2600;border-radius:20px;padding:8px 10px;font-size:.78rem;min-height:40px}
 .spbtn:disabled{opacity:.4}
-.detail{background:#fff;border:1.5px solid #ff9ec8;border-radius:10px;padding:4px 8px;font-size:.66rem;line-height:1.4;min-height:52px;color:#444}
-.detail b{color:#c2185b}
-.detail .usebtn{float:right;background:#ff1493;color:#fff;border-radius:14px;padding:4px 12px;font-size:.72rem}
+.detail{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translate(-50%,6px);width:min(500px,calc(100vw - 20px));background:rgba(32,22,44,.9);border:1.5px solid rgba(255,158,200,.75);border-radius:12px;padding:7px 10px;font-size:.68rem;line-height:1.45;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:40;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility .15s}
+.detail.popshow{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.detail b{color:#ffb3d1}
+.detail .usebtn{float:right;background:#ff1493;color:#fff;border:none;border-radius:14px;padding:4px 12px;font-size:.72rem;pointer-events:auto;cursor:pointer}
 .handarea{height:118px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding:4px 0 0;overflow:hidden}
 .ticon{position:absolute;left:2px;top:1.92em;width:1.55em;height:1.55em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:1.5px solid #fff;font-size:.95em;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tbadge{display:inline-block;color:#fff;border-radius:6px;padding:0 4px;font-size:.88em;font-weight:bold;margin-right:2px}
@@ -169,7 +170,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="circle" id="ui-apc" style="--gc:#ffb300"><div class="cl">AP</div><div class="cv" id="ui-ap">0</div><div class="cs">/ 10</div></div>
 </div>
 <div class="pills"><span class="pill clickable" id="pill-deck">山札 <b id="ui-deck"></b> ▾</span><span class="pill">手札 <b id="ui-handcount">0</b> ／ <span class="seg" id="pill-discard">捨札 <b id="ui-discard"></b> ▾</span></span></div>
-<div class="detail hidden" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。</div>
+<div class="detail" id="ui-detail"></div>
 <div class="handarea" id="ui-hand"></div>
 <div class="logline" id="ui-lastlog"></div>
 </div>
@@ -526,10 +527,11 @@ function backHome(){clearInterval(timer);if(G)G.playing=false;$("scr-live").clas
 function log(t){if(!G)return;G.logs.unshift(`[${Math.floor(G.time/60)}:${String(Math.floor(G.time%60)).padStart(2,"0")}] ${t}`);if(G.logs.length>80)G.logs.pop();const el=$("ui-lastlog");if(el)el.textContent=G.logs[0]||""}
 function msg(t){const p=$("ui-pop");if(p){p.textContent=t;setTimeout(()=>{if(p.textContent===t)p.textContent=""},1500)}}
 function showDetail(){
- const d=$("ui-detail");if(!G||G.sel<0||!G.hand[G.sel]){d.innerHTML="カードをタップで選択、もう一度タップ（または「使う」）で発動します。";return}
+ const d=$("ui-detail");if(!G||G.sel<0||!G.hand[G.sel]){d.classList.remove("popshow");return}
  const h=G.hand[G.sel];const c=cardById(h.id);const cost=effAp(h);
  d.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>［${c.name}］${c.member}</b> ${c.skill.name}：${c.skill.desc}<br>特性 ${c.trait.name}：${c.trait.desc}／SP ${c.sp.name}：${c.sp.desc}`;
  $("btn-use").onclick=()=>playCard(G.sel);
+ d.classList.add("popshow");
 }
 function updateUI(){
  if(!G)return;const s=G.stage;

@@ -126,9 +126,11 @@ button.pill{cursor:pointer;font-family:inherit}
 .spbtn{flex:1;background:linear-gradient(90deg,#ffd700,#ff9800);color:#4e2600;border-radius:20px;padding:8px 6px;font-size:.72rem;min-height:40px}
 .spbtn:disabled{opacity:.4}
 .exbtn{background:linear-gradient(90deg,#b39ddb,#7b1fa2);color:#fff}
-.detail{background:#fff;border:1.5px solid #90caf9;border-radius:10px;padding:4px 8px;font-size:.66rem;line-height:1.4;min-height:52px;color:#444}
-.detail b{color:#1565c0}
-.detail .usebtn{float:right;background:#1565c0;color:#fff;border-radius:14px;padding:4px 12px;font-size:.72rem}
+#scr-live{position:relative}
+.detail{position:absolute;left:10px;right:10px;bottom:144px;z-index:20;background:rgba(18,14,26,.92);border:1.5px solid rgba(255,255,255,.4);border-radius:12px;padding:8px 10px;font-size:.68rem;line-height:1.45;color:#f5f5f5;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:popin .15s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.detail b{color:#ffe082}
+.detail .usebtn{float:right;background:#42a5f5;color:#fff;border-radius:14px;padding:5px 14px;font-size:.74rem;margin-left:8px}
 .handarea{height:118px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding:4px 0 0;overflow:hidden}
 .ticon{position:absolute;left:2px;top:1.92em;width:1.55em;height:1.55em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:1.5px solid #fff;font-size:.95em;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tbadge{display:inline-block;color:#fff;border-radius:6px;padding:0 4px;font-size:.88em;font-weight:bold;margin-right:2px}
@@ -829,11 +831,18 @@ function renderLive(){ if(!S)return; const st=S.stage;
  $("ui-volt2").textContent=S.voltInfSec?"∞":effVoltLv();
  $("ui-handn").textContent=S.hand.length;
  $("stage-sp").innerHTML=faceHTML(cdef,{w:56,h:76,cost:cc.sp?cc.sp.ap:0,sub:"SP"});
+ syncDetail();
  drawGraph($("ui-graph"),false);
 }
 function showDetail(inst){ const c=cardOf(inst); const cost=effApCost(inst);
- $("ui-detail").innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>${c.member}［${c.name}］</b> AP${cost}<br><span class="tbadge" style="background:${(TYPES[c.main]||{}).c||"#888"}">${(TYPES[c.main]||{}).n||""}</span>スキル「${c.skill.name}」：${c.skill.desc}<br>特性「${c.trait.name}」：${c.trait.desc}${c.sp?`<br>SP「${c.sp.name}」AP${c.sp.ap}：${c.sp.desc}`:""}${c.exsp?`<br>EX SP「${c.exsp.name}」：${c.exsp.desc}`:""}`;
+ const dt=$("ui-detail");
+ dt.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>${c.member}［${c.name}］</b> AP${cost}<br><span class="tbadge" style="background:${(TYPES[c.main]||{}).c||"#888"}">${(TYPES[c.main]||{}).n||""}</span>スキル「${c.skill.name}」：${c.skill.desc}<br>特性「${c.trait.name}」：${c.trait.desc}${c.sp?`<br>SP「${c.sp.name}」AP${c.sp.ap}：${c.sp.desc}`:""}${c.exsp?`<br>EX SP「${c.exsp.name}」：${c.exsp.desc}`:""}`;
+ dt._uid=inst.uid; dt._cost=cost; dt.classList.remove("hidden");
  const b=$("btn-use"); if(b)b.onclick=()=>{ if(useCard(inst))selUid=null; renderLive(); }; }
+function syncDetail(){ const dt=$("ui-detail"); if(!dt||!S)return;
+ const inst=selUid!=null?S.hand.find(h=>h.uid===selUid):null;
+ if(!inst){ dt._uid=null; dt.classList.add("hidden"); return; }
+ if(dt._uid!==inst.uid||dt._cost!==effApCost(inst))showDetail(inst); else dt.classList.remove("hidden"); }
 function drawGraph(cv,big){ if(!cv||!S)return; const ctx=cv.getContext("2d"); const W=cv.width,H=cv.height; ctx.clearRect(0,0,W,H);
  ctx.strokeStyle="rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(0,H-4); ctx.lineTo(W,H-4); ctx.stroke();
  const g=S.graph; if(g.length<2)return; const max=Math.max(S.stage.target,g[g.length-1])*1.05;

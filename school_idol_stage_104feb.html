@@ -128,7 +128,10 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .pillrow{display:flex;justify-content:space-between;gap:6px;margin-top:5px}
 .pill{background:linear-gradient(180deg,#ffe082,#ffb300);color:#4e2600;border-radius:999px;padding:3px 14px;font-size:.72rem;font-weight:bold;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .glab{position:absolute;top:3px;font-size:.55rem;font-weight:bold;color:rgba(255,255,255,.8);letter-spacing:1px;z-index:2;pointer-events:none}
-#ui-detail{display:none}
+#scr-live{position:relative}
+#ui-detail{position:absolute;left:4px;right:4px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:9;background:rgba(20,16,30,.9);border:1.5px solid rgba(255,158,200,.8);border-radius:12px;color:#fff;padding:7px 10px;font-size:.68rem;line-height:1.45;min-height:0;box-shadow:0 4px 14px rgba(0,0,0,.45);pointer-events:none}
+#ui-detail b{color:#ffb3d1}
+#ui-detail .usebtn{pointer-events:auto}
 #ui-wait{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:6;pointer-events:none}
 .waitband{background:rgba(18,14,28,.82);color:#fff;text-align:center;font-weight:bold;font-size:1.15rem;letter-spacing:2px;padding:9px 6px;box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:10px}
 .waitband .waitbtn{pointer-events:auto;margin-left:0}
@@ -184,7 +187,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="circle" id="ui-apring"><div class="cin"><div class="cl">AP</div><div class="cv" id="ui-ap">0</div><div class="cs">/ 20</div></div></div>
 </div>
 <div class="pillrow"><button class="pill" id="btn-deckview">🂠 山札 <span id="ui-deck">0</span></button><span class="pill">手札 <span id="ui-handn">0</span></span><button class="pill" id="btn-discardview">捨札 <span id="ui-discard">0</span></button></div>
-<div class="detail" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。</div>
+<div class="detail hidden" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。</div>
 <div class="handarea" id="ui-hand"></div>
 <div class="logline" id="ui-lastlog"></div>
 </div>
@@ -601,9 +604,10 @@ function backHome(){clearInterval(timer);if(G)G.playing=false;$("scr-live").clas
 function log(t){if(!G)return;G.logs.unshift(`[${Math.floor(G.time/60)}:${String(Math.floor(G.time%60)).padStart(2,"0")}] ${t}`);if(G.logs.length>80)G.logs.pop();const el=$("ui-lastlog");if(el)el.textContent=G.logs[0]||""}
 function msg(t){const p=$("ui-pop");if(p){p.textContent=t;setTimeout(()=>{if(p.textContent===t)p.textContent=""},1500)}}
 function showDetail(){
- const d=$("ui-detail");if(!G||G.sel<0||!G.hand[G.sel]){d.innerHTML="カードをタップで選択、もう一度タップ（または「使う」）で発動します。";return}
+ const d=$("ui-detail");if(!G||G.sel<0||!G.hand[G.sel]){d.innerHTML="カードをタップで選択、もう一度タップ（または「使う」）で発動します。";d.classList.add("hidden");return}
  const h=G.hand[G.sel];const c=cardById(h.id);const cost=effAp(h);
  d.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>［${c.name}］${c.member}</b> ${c.skill.name}：${c.skill.desc}<br>特性 ${c.trait.name}：${c.trait.desc}${c.sp?`／SP ${c.sp.name}：${c.sp.desc}`:"／SPなし（SIDE専用）"}`;
+ d.classList.remove("hidden");
  $("btn-use").onclick=()=>playCard(G.sel);
 }
 function showPile(which){
@@ -648,6 +652,7 @@ function updateUI(){
  }
  const dsig=`${G.sel}|${G.sel>=0&&G.hand[G.sel]?effAp(G.hand[G.sel]):0}|${G.ignition}`;
  if(G._dsig!==dsig){G._dsig=dsig;showDetail()}
+ {const dd=$("ui-detail");if(dd){if(G.sel>=0&&G.hand[G.sel])dd.classList.remove("hidden");else dd.classList.add("hidden")}}
  drawGraph($("ui-graph"),"live");
  const lg=$("ui-lastlog");if(lg&&G.logs.length)lg.textContent=G.logs[0];
 }
