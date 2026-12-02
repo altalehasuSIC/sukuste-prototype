@@ -52,25 +52,38 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .ignbanner{background:linear-gradient(90deg,#ff6f00,#ff4081);color:#fff;text-align:center;font-weight:bold;border-radius:10px;padding:4px;font-size:.75rem;margin:5px 0}
 .deckwrap9{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,1fr);gap:5px;min-height:0}
 /* ===== ライブ画面 ===== */
-.lovebar{background:linear-gradient(90deg,#3b2a1a,#5d4037);border:2px solid #ffb300;border-radius:12px;color:#fff;display:flex;align-items:baseline;gap:6px;padding:4px 10px}
-.lovebar .lv{font-size:1.25rem;font-weight:bold;letter-spacing:.5px}
+.lovebar{background:linear-gradient(180deg,#26232e,#14121a);border:2.5px solid #ff8f00;border-radius:14px;color:#fff;display:flex;align-items:baseline;gap:6px;padding:5px 12px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.lovebar .lv{font-size:1.4rem;font-weight:bold;letter-spacing:.5px}
 .lovebar .tg{font-size:.62rem;opacity:.85;margin-left:auto;text-align:right;line-height:1.3}
-.stagearea{flex:1;min-height:96px;position:relative;border-radius:14px;margin:6px 0;overflow:hidden;background:linear-gradient(180deg,#81d4fa 0 34%,#a5d6a7 34% 100%);cursor:pointer;border:2px solid #fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
+.stagewrap{flex:1;min-height:138px;position:relative;margin:6px 0}
+.stagearea{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 34% 16% at 18% 96%,rgba(255,255,255,.35),rgba(255,255,255,0) 70%),radial-gradient(ellipse 40% 18% at 82% 98%,rgba(255,255,255,.28),rgba(255,255,255,0) 70%),radial-gradient(circle 26px at 6% 40%,#43a047 98%,rgba(0,0,0,0)),radial-gradient(circle 32px at 95% 38%,#388e3c 98%,rgba(0,0,0,0)),repeating-linear-gradient(90deg,rgba(70,120,180,.55) 0 11px,rgba(70,120,180,0) 11px 27px) 0 30% / 100% 15% no-repeat,linear-gradient(180deg,#e53935 0 12%,#f6e7c8 12% 100%) 0 24% / 100% 24% no-repeat,linear-gradient(180deg,#4fc3f7 0 30%,#a5d6a7 30% 46%,#8bc34a 46% 100%);cursor:pointer;border:2px solid #fff;box-shadow:inset 0 0 0 2px rgba(0,0,0,.06)}
 .stagearea:active{filter:brightness(1.06)}
-.chibis{position:absolute;left:0;right:0;top:16%;display:flex;justify-content:space-around;padding:0 8px}
+.chibis{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 12px;gap:2px}
+.chibis .face{flex:1 1 0;min-width:0;width:auto!important;height:auto!important;aspect-ratio:5/7}
+.chibis .face[data-center]{flex-grow:1.8}
+.chibis .face .cost,.chibis .face .ticon{display:none}
+.chibis .face.ace::after{display:none}
 .chibi{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;color:#fff;font-size:1.05rem;border:2.5px solid #fff;box-shadow:0 2px 5px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .c-Kaho{background:#f57c00}.c-Sayaka{background:#1565c0}.c-Rurino{background:#c2185b}.c-Kozue{background:#2e7d32}.c-Tsuzuri{background:#6a1b9a}.c-Megumi{background:#f9a825}
-.heartbox{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;border-radius:12px;padding:3px 14px;text-align:center;white-space:nowrap}
-.heartbox .hn{font-size:1.3rem;font-weight:bold;color:#ff9ec8}
-.heartbox .hs{font-size:.62rem;opacity:.9}
+.heartrow{display:flex;gap:6px;align-items:center}
+.heartbox{flex:1;background:linear-gradient(180deg,#26232e,#14121a);color:#fff;border-radius:12px;padding:4px 14px;text-align:center;white-space:nowrap;border:2px solid rgba(255,255,255,.14)}
+.heartbox .hn{font-size:1.25rem;font-weight:bold;color:#ff9ec8}
+.heartbox .hs{font-size:.68rem;opacity:.95;color:#ffd54f}
+.vgauge{flex:none;text-align:center}
+.vring{width:66px;height:66px;border-radius:50%;margin:0 auto;background:conic-gradient(#ffb300 var(--p,0%),#d7d7d7 var(--p,0%));display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.vin{width:52px;height:52px;border-radius:50%;background:#263238;color:#ffe082;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:2px;overflow:hidden}
+.vin .vl2{font-size:.5rem;letter-spacing:.5px;color:#ffcc80}
+.vin .vv{font-size:.86rem;font-weight:bold}
+.vin .vp{font-size:.52rem;opacity:.85}
 .songline{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:.7rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:bold}
 .gainpop{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:1.05rem;font-weight:bold;color:#ff4081;text-shadow:0 0 8px #fff,0 2px 2px rgba(0,0,0,.3);white-space:nowrap}
-.statusrow{display:flex;gap:6px;align-items:stretch}
-.circle{width:64px;flex:none;background:#37474f;color:#fff;border-radius:12px;text-align:center;padding:4px 2px}
-.circle .cl{font-size:.58rem;letter-spacing:1px;opacity:.85}
-.circle .cv{font-size:1.15rem;font-weight:bold;line-height:1.1}
-.circle .cs{font-size:.58rem;opacity:.8}
-.graphwrap{flex:1;background:#241a2e;border-radius:12px;padding:4px 6px;min-width:0}
+.statusrow{display:flex;gap:6px;align-items:center}
+.circle{width:74px;height:74px;flex:none;background:radial-gradient(circle at 50% 38%,#546e7a,#37474f 72%);color:#fff;border-radius:50%;text-align:center;padding:6px 4px;border:2.5px solid #eceff1;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.circle .cl{font-size:.56rem;letter-spacing:1px;opacity:.85}
+.circle .cv{font-size:1.12rem;font-weight:bold;line-height:1.05}
+.circle .cs{font-size:.52rem;opacity:.8}
+.circle .mgauge{width:44px}
+.graphwrap{flex:1;background:#241a2e;border-radius:12px;padding:4px 6px;min-width:0;position:relative}
 .graphwrap canvas{width:100%;height:52px;display:block}
 .voltline{display:flex;justify-content:space-between;font-size:.62rem;color:#ffe082;margin-top:1px}
 .sprow{display:flex;gap:6px;margin:6px 0}
@@ -79,7 +92,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .detail{background:#fff;border:1.5px solid #ff9ec8;border-radius:10px;padding:4px 8px;font-size:.66rem;line-height:1.4;min-height:52px;color:#444}
 .detail b{color:#c2185b}
 .detail .usebtn{float:right;background:#ff1493;color:#fff;border-radius:14px;padding:4px 12px;font-size:.72rem}
-.handarea{height:118px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding:4px 0 0;overflow:hidden}
+.handarea{height:128px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding:12px 0 0;overflow:hidden}
 .ticon{position:absolute;left:2px;top:1.92em;width:1.55em;height:1.55em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:1.5px solid #fff;font-size:.95em;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tbadge{display:inline-block;color:#fff;border-radius:6px;padding:0 4px;font-size:.88em;font-weight:bold;margin-right:2px}
 .mgauge{height:6px;background:rgba(255,255,255,.28);border-radius:3px;margin:2px 3px 0;overflow:hidden}
@@ -87,14 +100,32 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .handarea.n8 .face{margin-left:-34px}
 .handarea.n9 .face{margin-left:-40px}
 .handarea.n10 .face{margin-left:-46px}
-.handarea .face{cursor:pointer;margin-left:-26px;transition:transform .12s}
+.handarea .face{cursor:pointer;margin-left:-26px;transition:transform .12s;transform:rotate(var(--rot,0deg)) translateY(var(--ty,0px));transform-origin:50% 115%}
 .handarea .face:first-child{margin-left:0}
 @keyframes glowp{from{filter:brightness(1.08)}to{filter:brightness(1.38)}}
 .face.glow{border-color:#fff59d!important;box-shadow:0 0 14px 4px rgba(255,235,59,.9)!important;animation:glowp .7s infinite alternate}
-.handarea .face.sel{transform:translateY(-14px);border-color:#ff1493;box-shadow:0 0 12px rgba(255,20,147,.7);z-index:5}
+.handarea .face.sel{transform:rotate(var(--rot,0deg)) translateY(calc(var(--ty,0px) - 14px));border-color:#ff1493;box-shadow:0 0 12px rgba(255,20,147,.7);z-index:5}
 .handarea .face.dis{filter:grayscale(1) brightness(.5);opacity:.5}
 .handarea .face.ok{filter:saturate(1.25) brightness(1.06)}
 .logline{font-size:.62rem;color:#888;text-align:center;min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ===== 本家風レイアウト（アーチ／パネル／ピル） ===== */
+.archbar{display:flex;align-items:flex-start;gap:6px}
+.archbtn{flex:none;background:linear-gradient(180deg,#616161,#424242);color:#ffd54f;border:2px solid #ffd54f;border-radius:10px;padding:5px 9px;font-size:.68rem;min-height:34px}
+.archbtn.menu{border-radius:50%;width:38px;height:38px;color:#fff;border-color:#fff;font-size:1rem;padding:0}
+.archtrack{flex:1;height:15px;margin-top:7px;background:#37474f;border-radius:999px;overflow:hidden;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.archfill{height:100%;width:0%;background:repeating-linear-gradient(90deg,#4dd0e1 0 7px,#26c6da 7px 14px);transition:width .2s linear}
+.autopanel{position:absolute;left:4px;top:20%;width:60px;background:rgba(255,255,255,.88);border-radius:12px;padding:5px 4px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3}
+.autopanel .autotitle{font-size:.58rem;font-weight:bold;color:#e65100;letter-spacing:1px;margin-bottom:3px}
+.autopanel .btn-sub{width:100%;padding:4px 2px;font-size:.56rem;min-height:30px;border-radius:10px;line-height:1.2}
+.sppanel{position:absolute;right:4px;top:10%;width:64px;background:rgba(255,255,255,.88);border-radius:12px;padding:5px 4px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25);z-index:3}
+.sppanel .sptitle{font-size:.58rem;font-weight:bold;color:#c2185b;letter-spacing:1px;margin-bottom:3px}
+.sppanel #ui-spface{cursor:pointer;display:flex;justify-content:center}
+.sppanel #ui-spface.used{filter:grayscale(1) brightness(.6);opacity:.55}
+.sppanel .spbtn{width:100%;flex:none;margin-top:4px;padding:4px 2px;font-size:.54rem;min-height:30px;border-radius:10px;line-height:1.25}
+.pillrow{display:flex;justify-content:space-between;gap:6px;margin-top:5px}
+.pill{background:linear-gradient(180deg,#ffe082,#ffb300);color:#4e2600;border-radius:999px;padding:3px 14px;font-size:.72rem;font-weight:bold;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.glab{position:absolute;top:3px;font-size:.55rem;font-weight:bold;color:rgba(255,255,255,.8);letter-spacing:1px;z-index:2;pointer-events:none}
+#ui-detail{margin-top:5px}
 /* ===== リザルト ===== */
 .rep-head{text-align:center}
 .rep-head .tt{font-size:.72rem;color:#888;letter-spacing:2px}
@@ -120,23 +151,30 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 </div>
 <!-- LIVE -->
 <div class="screen hidden" id="scr-live">
+<div class="archbar"><button class="archbtn" id="btn-quit">◀ SKIP</button><div class="archtrack"><div class="archfill" id="ui-progfill"></div></div><button class="archbtn menu" id="btn-menu">≡</button></div>
 <div class="lovebar"><span class="lv" id="ui-love">0</span><span style="font-size:.8rem;color:#ff9ec8">LOVE</span>
-<span class="tg">目標 <span id="ui-target"></span><br>残り <span id="ui-time"></span>秒 ／ 山札 <span id="ui-deck"></span> 捨札 <span id="ui-discard"></span></span>
-<button class="btn-sub" id="btn-quit" style="min-height:32px;padding:4px 10px;font-size:.7rem">やめる</button></div>
+<span class="tg">目標 <span id="ui-target"></span><br>残り <span id="ui-time"></span>秒</span></div>
+<div class="stagewrap">
 <div class="stagearea" id="ui-stage">
 <div class="songline" id="ui-song"></div>
-<div class="chibis" id="ui-chibis" style="flex-wrap:wrap;gap:2px"></div>
+<div class="chibis" id="ui-chibis"></div>
 <div class="gainpop" id="ui-pop"></div>
-<div class="heartbox"><span class="hn">♥ <span id="ui-hearts">0</span></span> <span class="hs">/ <span id="ui-cap">100</span>（タップで回収）<br>アトラクト合計 +<span id="ui-attr">0</span>%</span></div>
+</div>
+<div class="autopanel"><div class="autotitle">AUTO</div><button class="btn-sub" id="btn-wait"></button></div>
+<div class="sppanel"><div class="sptitle">SP</div><div id="ui-spface"></div><button class="spbtn" id="btn-sp"></button></div>
 </div>
 <div id="ui-wait"></div>
 <div id="ui-ign"></div>
+<div class="heartrow">
+<div class="heartbox"><span class="hn">♥ × <span id="ui-hearts">0</span></span> <span class="hs">/ <span id="ui-cap">100</span><br>♡ アトラクト +<span id="ui-attr">0</span>%</span></div>
+<div class="vgauge"><div class="vring" id="ui-vring"><div class="vin"><div class="vl2">VOLTAGE</div><div class="vv">Lv.<span id="ui-volt">0</span></div><div class="vp">Pt <span id="ui-voltpt">0</span></div></div></div></div>
+</div>
 <div class="statusrow">
 <div class="circle"><div class="cl">MENTAL</div><div class="cv" id="ui-mental">100</div><div class="mgauge"><div class="mfill" id="ui-mfill"></div></div><div class="cs">プロテクト <span id="ui-protect">0</span>%</div></div>
-<div class="graphwrap"><canvas id="ui-graph" width="300" height="52"></canvas><div class="voltline"><span>VOLTAGE Lv.<b id="ui-volt">0</b>（Pt <span id="ui-voltpt">0</span>）</span><span id="ui-sec"></span><span>ムード <b id="ui-mood"></b></span></div></div>
+<div class="graphwrap"><span class="glab" style="left:7px">START</span><span class="glab" style="right:7px">GOAL</span><canvas id="ui-graph" width="300" height="52"></canvas><div class="voltline"><span id="ui-sec"></span><span>ムード <b id="ui-mood"></b></span></div></div>
 <div class="circle"><div class="cl">AP</div><div class="cv" id="ui-ap">0</div><div class="cs">/ 20</div></div>
 </div>
-<div class="sprow"><button class="spbtn" id="btn-sp"></button><button class="btn-sub" id="btn-wait" style="flex:none"></button></div>
+<div class="pillrow"><span class="pill">🂠 山札 <span id="ui-deck">0</span></span><span class="pill">手札 <span id="ui-handn">0</span> ／ 捨札 <span id="ui-discard">0</span></span></div>
 <div class="detail" id="ui-detail">カードをタップで選択、もう一度タップ（または「使う」）で発動します。</div>
 <div class="handarea" id="ui-hand"></div>
 <div class="logline" id="ui-lastlog"></div>
@@ -302,6 +340,7 @@ ctx.lineWidth=1;
 
 <script>
 let G=null,timer=null;
+function setVar(el,name,val){if(!el||!el.style)return;if(el.style.setProperty)el.style.setProperty(name,val);else el.style[name]=val}
 function cardById(id){return CARDS.find(c=>c.id===id)}
 function moodBonus(card){const v=Math.abs(G.mood);if(card.mood==="happy")return G.mood>0?v*0.005:0;if(card.mood==="mellow")return G.mood<0?v*0.005:0;return v*0.0025}
 function voltLv(){let lv=0;for(let i=0;i<VOLT_TH.length;i++){if(G.voltPt>=VOLT_TH[i])lv=i}return Math.min(100,lv)}
@@ -506,7 +545,9 @@ function startLive(){
  G={stage:s,deck:shuffle(baseIds.map(id=>newInst(id))),hand:[],discard:[],love:0,apF:0,mental:100,protect:0,voltPt:0,hearts:0,attrStage:0,attrSection:0,wideStage:0,wideSection:0,extendStage:0,extendSection:0,heatStage:0,heatSection:0,heartBoostStage:0,heartBoosts:[],attractBoosts:[],recBoosts:[],discId:{},discMem:{},accumDB:0,lttfShots:0,sachiUses:0,tryCount:{},useCount:0,ignition:false,preferMirap:false,section:0,mood:s.mood[0],time:0,lock:0,useCd:0,spUsed:false,playing:true,usage:{},logs:[],history:[{t:0,love:0}],histAcc:0,sel:-1,apAcc:0,beatAcc:0,secAcc:0,waitMode:true,waiting:false,judgeIn:null,affPrev:new Set()};
  const aceIdx=G.deck.findIndex(x=>x.id===aceId);if(aceIdx>=0)G.hand.push(G.deck.splice(aceIdx,1)[0]);
  fillHand();
- $("ui-chibis").innerHTML=MEMBERS.map(m=>`<div class="chibi c-${m}" style="width:36px;height:36px;font-size:.9rem">${INITIAL[m]}</div>`).join("");
+ const centerMem=cardById(s.spCard).mem;
+ $("ui-chibis").innerHTML=MEMBERS.map(m=>faceHTML(cardById(MAINS[m]),{w:34,fs:9,attrs:m===centerMem?`data-center="1"`:""})).join("");
+ $("ui-spface").innerHTML=faceHTML(cardById(s.spCard),{w:46,fs:9});
  $("scr-home").classList.add("hidden");$("scr-result").classList.add("hidden");$("scr-live").classList.remove("hidden");
  sectionStart(true);log(`ライブ開始：${s.song}（センター${s.center}）`);
  clearInterval(timer);let last=Date.now();
@@ -563,10 +604,13 @@ function updateUI(){
  $("ui-song").textContent=`♪ ${s.song} ／ センター ${s.center}${G.lock>0?` ／ スキル不可 ${G.lock.toFixed(0)}秒`:""}`;
  $("ui-hearts").textContent=G.hearts;$("ui-cap").textContent=heartCap();
  $("ui-attr").textContent=(G.attrStage+G.attrSection).toFixed(1);
- $("ui-deck").textContent=G.deck.length;$("ui-discard").textContent=G.discard.length;
+ $("ui-deck").textContent=G.deck.length;$("ui-discard").textContent=G.discard.length;$("ui-handn").textContent=G.hand.length;
  $("ui-mental").textContent=Math.max(0,Math.floor(G.mental));$("ui-protect").textContent=Math.floor(G.protect);{const mf=$("ui-mfill");if(mf){const mv=Math.max(0,G.mental);mf.style.width=Math.min(100,mv)+"%";mf.style.background=mv>100?"#69f0ae":mv>=50?"#00e676":mv>=25?"#ffd54f":"#ff5252"}}
  $("ui-ap").textContent=ap;
  $("ui-volt").textContent=voltLv()+(G.section===s.fever?`（実効${effVoltLv()}）`:"");$("ui-voltpt").textContent=Math.floor(G.voltPt);
+ const pf=$("ui-progfill");if(pf)pf.style.width=Math.min(100,G.time/s.dur*100)+"%";
+ const vr=$("ui-vring");if(vr)setVar(vr,"--p",Math.min(100,voltLv())+"%");
+ const sf=$("ui-spface");if(sf){if(G.spUsed)sf.classList.add("used");else sf.classList.remove("used")}
  $("ui-sec").textContent=`${G.section+1}セクション目${G.section===s.fever?" FEVER":""}`;
  $("ui-mood").textContent=`${G.mood>0?"+":""}${G.mood} ${moodName(G.mood)}`;
  $("ui-wait").innerHTML=G.waiting?`<div class="waitbanner">⏸ AUTO WAIT 停止中<button class="waitbtn" id="btn-resume">▶ 再開</button></div>`:"";
@@ -583,7 +627,7 @@ function updateUI(){
   $("ui-hand").classList.remove("n8","n9","n10");if(G.hand.length>=8)$("ui-hand").classList.add(G.hand.length>=10?"n10":G.hand.length>=9?"n9":"n8");
   $("ui-hand").innerHTML=G.hand.map((h,i)=>{const c=cardById(h.id);const cost=effAp(h);
    return faceHTML(c,{w:70,fs:11,cost,attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${ap<cost||G.lock>0?"dis":"ok"} ${c.mood===moodCat&&ap>=cost&&G.lock<=0?"glow":""} `)}).join("");
-  document.querySelectorAll(".handcard").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(G.sel===i){playCard(i)}else{G.sel=i;G._hsig=null;G._dsig=null;updateUI()}});
+  document.querySelectorAll(".handcard").forEach(el=>{const i=+el.dataset.i;const n=G.hand.length;setVar(el,"--rot",((i-(n-1)/2)*3.6).toFixed(1)+"deg");setVar(el,"--ty",(Math.pow(Math.abs(i-(n-1)/2),1.4)*2.2).toFixed(1)+"px");el.onclick=()=>{if(G.sel===i){playCard(i)}else{G.sel=i;G._hsig=null;G._dsig=null;updateUI()}}});
  }
  const dsig=`${G.sel}|${G.sel>=0&&G.hand[G.sel]?effAp(G.hand[G.sel]):0}|${G.ignition}`;
  if(G._dsig!==dsig){G._dsig=dsig;showDetail()}
@@ -592,6 +636,8 @@ function updateUI(){
 }
 $("ui-stage").onclick=()=>{if(G&&G.playing){const g=collectHearts(false);if(g>0)msg(`+${g.toLocaleString()}`)}};
 $("btn-sp").onclick=useSP;
+$("ui-spface").onclick=()=>useSP();
+$("btn-menu").onclick=()=>$("btn-help").click();
 $("btn-wait").onclick=()=>{if(G){G.waitMode=!G.waitMode;if(!G.waitMode){G.waiting=false;G.judgeIn=null}updateUI()}};
 $("btn-start").onclick=startLive;
 $("btn-quit").onclick=backHome;
