@@ -92,7 +92,8 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 @keyframes glowp{from{filter:brightness(1.08)}to{filter:brightness(1.38)}}
 .face.glow{border-color:#fff59d!important;box-shadow:0 0 14px 4px rgba(255,235,59,.9)!important;animation:glowp .7s infinite alternate}
 .handarea .face.sel{transform:translateY(-14px);border-color:#ff1493;box-shadow:0 0 12px rgba(255,20,147,.7);z-index:5}
-.handarea .face.dis{filter:grayscale(.6) brightness(.75)}
+.handarea .face.dis{filter:grayscale(1) brightness(.5);opacity:.5}
+.handarea .face.ok{filter:saturate(1.25) brightness(1.06)}
 .logline{font-size:.62rem;color:#888;text-align:center;min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== リザルト ===== */
 .rep-head{text-align:center}
@@ -581,7 +582,7 @@ function updateUI(){
  if(G._hsig!==hsig){G._hsig=hsig;
   $("ui-hand").classList.remove("n8","n9","n10");if(G.hand.length>=8)$("ui-hand").classList.add(G.hand.length>=10?"n10":G.hand.length>=9?"n9":"n8");
   $("ui-hand").innerHTML=G.hand.map((h,i)=>{const c=cardById(h.id);const cost=effAp(h);
-   return faceHTML(c,{w:70,fs:11,cost,attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${ap<cost||G.lock>0?"dis":""} ${c.mood===moodCat?"glow":""} `)}).join("");
+   return faceHTML(c,{w:70,fs:11,cost,attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${ap<cost||G.lock>0?"dis":"ok"} ${c.mood===moodCat&&ap>=cost&&G.lock<=0?"glow":""} `)}).join("");
   document.querySelectorAll(".handcard").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(G.sel===i){playCard(i)}else{G.sel=i;G._hsig=null;G._dsig=null;updateUI()}});
  }
  const dsig=`${G.sel}|${G.sel>=0&&G.hand[G.sel]?effAp(G.hand[G.sel]):0}|${G.ignition}`;

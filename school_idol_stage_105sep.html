@@ -91,8 +91,9 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 @keyframes glowp{from{filter:brightness(1.08)}to{filter:brightness(1.38)}}
 .face.glow{border-color:#fff59d!important;box-shadow:0 0 14px 4px rgba(255,235,59,.9)!important;animation:glowp .7s infinite alternate}
 .handarea .face.sel{transform:translateY(-14px);border-color:#1565c0;box-shadow:0 0 12px rgba(21,101,192,.7);z-index:5}
-.handarea .face.dis{filter:grayscale(.6) brightness(.75)}
-.handarea .face.ctdis{filter:grayscale(.35) brightness(.55)}
+.handarea .face.dis{filter:grayscale(1) brightness(.5);opacity:.5}
+.handarea .face.ok{filter:saturate(1.25) brightness(1.06)}
+.handarea .face.ctdis{filter:grayscale(1) brightness(.5);opacity:.5}
 .logline{font-size:.62rem;color:#888;text-align:center;min-height:1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rep-head{text-align:center}
 .rep-head .tt{font-size:.72rem;color:#888;letter-spacing:2px}
@@ -752,8 +753,9 @@ function renderLive(){ if(!S)return; const st=S.stage;
  $("btn-wait").textContent=S.waitOn?"AUTO WAIT：ON":"AUTO WAIT：OFF";
  const hand=$("ui-hand"); hand.className="handarea"+(S.hand.length>=10?" n10":S.hand.length>=9?" n9":S.hand.length>=8?" n8":"");
  hand.innerHTML=S.hand.map(h=>{ const c=cardOf(h); const cost=effApCost(h);
-  const dis=(S.ct>0||S.lock>0||(!S.apInfSec&&S.ap<cost))?" ctdis":"";
-  const glow=(moodCat()===c.mood)?" glow":"";
+  const unusable=(S.ct>0||S.lock>0||(!S.apInfSec&&S.ap<cost));
+  const dis=unusable?" ctdis":" ok";
+  const glow=(!unusable&&moodCat()===c.mood)?" glow":"";
   return faceHTML(h.def,{w:64,h:88,cost,cls:(selUid===h.uid?"sel":"")+dis+glow}); }).join("");
  hand.querySelectorAll(".face").forEach((f,i)=>{ f.onclick=()=>{ const inst=S.hand[i];
    if(selUid===inst.uid){ if(useCard(inst))selUid=null; } else { selUid=inst.uid; showDetail(inst); } renderLive(); }; });
