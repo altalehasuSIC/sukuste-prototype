@@ -109,7 +109,7 @@ button.pill{cursor:pointer;font-family:inherit}
 .glabels #ui-sec{color:#ffe082}
 .secticks{position:absolute;left:6px;right:6px;top:18px;height:52px;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(20% - 1px),rgba(255,255,255,.16) calc(20% - 1px),rgba(255,255,255,.16) 20%);pointer-events:none}
 .feverzone{position:absolute;left:0;top:18px;width:20%;height:52px;background:rgba(255,64,129,.20);pointer-events:none}
-.countrow{display:flex;justify-content:space-between;gap:6px;margin:5px 0 0}
+.countrow{display:flex;justify-content:space-between;gap:6px;margin:5px 0 0;position:relative;z-index:25}
 .pill{background:linear-gradient(180deg,#fff8e1,#ffe082);border:1.5px solid #ffb300;color:#6d4c00;border-radius:16px;padding:3px 14px;font-size:.7rem;font-weight:bold;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .handarea .face{transform:rotate(var(--fan,0deg));transform-origin:50% 100%}
 .songline{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:.7rem;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);font-weight:bold}
@@ -127,9 +127,11 @@ button.pill{cursor:pointer;font-family:inherit}
 .spbtn:disabled{opacity:.4}
 .exbtn{background:linear-gradient(90deg,#b39ddb,#7b1fa2);color:#fff}
 #scr-live{position:relative}
-.detail{position:absolute;left:10px;right:10px;bottom:144px;z-index:20;background:rgba(18,14,26,.92);border:1.5px solid rgba(255,255,255,.4);border-radius:12px;padding:8px 10px;font-size:.68rem;line-height:1.45;color:#f5f5f5;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:popin .15s ease-out}
+.detail{position:absolute;left:10px;right:10px;bottom:144px;z-index:20;background:rgba(18,14,26,.92);border:1.5px solid rgba(255,255,255,.4);border-radius:12px;padding:8px 30px 8px 10px;font-size:.68rem;line-height:1.45;color:#f5f5f5;box-shadow:0 4px 14px rgba(0,0,0,.45);animation:popin .15s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .detail b{color:#ffe082}
+.detail .dsep{border-top:1.5px solid rgba(255,255,255,.5);margin:5px 0}
+.detail .xbtn{position:absolute;top:4px;right:6px;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:22px;height:22px;font-size:.8rem;line-height:1;padding:0;z-index:2}
 .detail .usebtn{float:right;background:#42a5f5;color:#fff;border-radius:14px;padding:5px 14px;font-size:.74rem;margin-left:8px}
 .handarea{height:118px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding:4px 0 0;overflow:hidden}
 .ticon{position:absolute;left:2px;top:1.92em;width:1.55em;height:1.55em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:1.5px solid #fff;font-size:.95em;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -157,6 +159,8 @@ button.pill{cursor:pointer;font-family:inherit}
 .repgraph canvas{width:100%;height:118px;display:block}
 .usagegrid{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,1fr);gap:5px;min-height:0}
 .usagegrid .memblock .faces .face .cnt{position:absolute;bottom:2px;right:2px;background:#ff4081;color:#fff;font-size:.68em;font-weight:bold;border-radius:8px;padding:0 5px;z-index:4;border:1px solid #fff}
+.face .usebadge{position:absolute;bottom:2px;right:2px;background:#ff4081;color:#fff;font-size:.68em;font-weight:bold;border-radius:8px;padding:0 5px;z-index:4;border:1px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.face .usebadge.ign{background:#ff5722;box-shadow:0 0 8px rgba(255,87,34,.9)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modalbox{background:#fff;border-radius:16px;padding:16px;max-width:440px;width:100%;max-height:86dvh;overflow-y:auto;color:#444}
 .modalbox h2{color:#1565c0;text-align:center;margin-bottom:8px;font-size:1rem}
@@ -172,7 +176,7 @@ button.pill{cursor:pointer;font-family:inherit}
 </div>
 <!-- LIVE -->
 <div class="screen hidden" id="scr-live">
-<div class="archbar"><button class="archbtn" id="btn-quit">◀ SKIP</button><div class="archtrack"><div class="archfill" id="stage-prog"></div><div class="archfever" id="stage-fever"></div></div><button class="archbtn" id="btn-menu">☰</button></div>
+<div class="archbar"><button class="archbtn" id="btn-quit">◀ SKIP</button><div class="archtrack"><div class="archfill" id="stage-prog"></div><div class="archfever" id="stage-fever"></div></div><button class="archbtn" id="btn-pause">⏸ 停止</button><button class="archbtn" id="btn-menu">☰</button></div>
 <div class="lovebar"><span class="lv" id="ui-love">0</span><span style="font-size:.8rem;color:#ff9ec8">LOVE</span>
 <span class="tg">目標 <span id="ui-target"></span><br>残り <span id="ui-time"></span>秒</span></div>
 <div class="stagewrap">
@@ -181,6 +185,7 @@ button.pill{cursor:pointer;font-family:inherit}
 <div class="stagefaces" id="ui-chibis"></div>
 <div class="gainpop" id="ui-pop"></div>
 <div class="waitband hidden" id="ui-waitband"><span>⏱ WAITING...</span><button class="waitbtn" id="btn-resume">再開</button></div>
+<div class="waitband hidden" id="ui-pauseband" style="background:rgba(21,101,192,.88);z-index:7"><span>⏸ 一時停止中</span></div>
 <div class="heartrow"><div class="heartbox"><span class="hn">♥ <span id="ui-hearts">0</span></span> <span class="hs">/ <span id="ui-cap">100</span>　♡ +<span id="ui-attr">0</span>%</span></div>
 <div class="voltgauge"><svg viewBox="0 0 64 64"><circle class="ringbg" cx="32" cy="32" r="27"></circle><circle class="ringfg" id="volt-ring" cx="32" cy="32" r="27"></circle></svg><div class="ring-in"><div class="vg-l">VOLTAGE</div><div class="vg-v" id="ui-volt2">0</div></div></div></div>
 </div>
@@ -226,11 +231,11 @@ const MEMINI={Seras:"セ",Izumi:"泉",Kaho:"花",Sayaka:"さ",Rurino:"瑠",Ginko
 /* fx=スキル効果キー / spFx=SP効果キー。数値は全てスキルLv14・2025年9月時点 */
 const CARDS={
 /* --- 片翼のトリバガ --- */
-kata_seras:{mem:"Seras",member:"セラス 柳田 リリエンフェルト",name:"片翼のトリバガ",mood:"neutral",main:"attract",ap:6,mental:480,fx:"kata_seras",chain:"Izumi",
+kata_seras:{mem:"Seras",member:"セラス 柳田 リリエンフェルト",name:"片翼のトリバガ",mood:"neutral",main:"attract",ap:6,mental:480,fx:"kata_seras",chain:"Izumi",useMax:6,
 skill:{name:"リットアトラクトバイブス",desc:"セクション中、ビートハート出現個数+6、獲得LOVE+6666%、AP回復速度-66%"},
 sp:{name:"エンジェルアシスト",ap:7,desc:"次に泉が使用するラブアトラクト効果+666%。ステージ中、ビートハート出現個数+6",fx:"sp_kata_seras"},
 trait:{name:"デーモニックウイング",desc:"泉のスキル使用後以外ドローされない。使用時6回まで、次に泉が使用するラブアトラクト+66%"}},
-kata_izumi:{mem:"Izumi",member:"桂城泉",name:"片翼のトリバガ",mood:"neutral",main:"absorb",ap:7,mental:480,fx:"absorb_attr",chain:"Seras",
+kata_izumi:{mem:"Izumi",member:"桂城泉",name:"片翼のトリバガ",mood:"neutral",main:"absorb",ap:7,mental:480,fx:"absorb_attr",chain:"Seras",useMax:4,
 skill:{name:"イミテーションエクステアトラクト",desc:"ステージにセットされ1セクションの間ラブアトラクト効果を吸収する。セクションが変わったとき吸収量の11倍のアトラクトを発動し、手札上限+2、AP回復速度+22%して捨札へ"},
 sp:{name:"デビルアシスト",ap:6,desc:"次にセラスが使用するラブアトラクト効果+1111%。ステージ中、AP回復速度+22%",fx:"sp_kata_izumi"},
 trait:{name:"セラフィックウイング",desc:"セラスのスキル使用後以外ドローされない。使用時4回まで、次にセラスが使用するラブアトラクト+1111%"}},
@@ -417,7 +422,7 @@ function newState(stage){
   nextAttr:[],nextHeart:[],nextVolt:[],nextRecover:0,drainShield:0,
   beliefSec:false,beliefStage:false,apCostPerm:{},deckCostPerm:{},
   collectCount:{},collectFired:{},usage:{},kataUse:{},gradUse:{},spUsed:false,exUsed:{},
-  ignHime:false,voltGainMul:1,graph:[],waitOn:true,waiting:false,waitCycle:0,deckOuts:0,
+  ignHime:false,voltGainMul:1,graph:[],waitOn:true,waiting:false,waitCycle:0,deckOuts:0,paused:false,
   dollCount:0,mentalDowns:0,startAt:0};
 }
 function stg(){return STAGES[curStage];}
@@ -449,6 +454,7 @@ function apRegenRate(){ let r=(120/S.stage.len)*(1-0.2*S.stage.emptySide);
  if(S.stage.id==="C"&&S.secIdx===4)m*=0.5;
  return r*m;}
 function effApCost(inst){ const c=cardOf(inst); let ap=c.ap;
+ if(inst.def==="blast"&&S.ignHime)ap=22; /* イグニッションモード中のBLAST!!はAP22 */
  if(inst.def==="taiyo_suzu"&&inst.apCut>0)ap-=13;
  ap+= (S.apCostPerm[inst.def]||0);
  ap-= inst.bless||0;
@@ -518,10 +524,10 @@ function permCut(mems,amt,deckOnly){ /* デッキ内カードへの恒常AP軽�
  log(`AP軽減 ${amt}（${mems.join("・")}）`);}
 /* ===== ドロー ===== */
 function drawable(inst){ const c=cardOf(inst);
- if(c.favNf){ const nf=nfIndex(); if(nf<c.favNf[0]||nf>c.favNf[1])return false; }
- if(c.chain){ if(S.lastMem!==c.chain){ const others=S.deck.some(o=>o!==inst&&drawableSoft(o)); if(others)return false; } }
+ if(c.favNf){ if(isFever())return false; const nf=nfIndex(); if(nf<c.favNf[0]||nf>c.favNf[1])return false; }
+ if(c.chain){ if(S.lastMem!==c.chain)return false; }
  return true;}
-function drawableSoft(inst){ const c=cardOf(inst); if(c.favNf){const nf=nfIndex(); if(nf<c.favNf[0]||nf>c.favNf[1])return false;} return true;}
+function drawableSoft(inst){ const c=cardOf(inst); if(c.favNf){ if(isFever())return false; const nf=nfIndex(); if(nf<c.favNf[0]||nf>c.favNf[1])return false;} return true;}
 function drawWeight(inst){ const c=cardOf(inst); let w=1;
  if(c.favNf)w*=6;
  if(c.chain&&S.lastMem===c.chain)w*=8;
@@ -530,13 +536,15 @@ function drawWeight(inst){ const c=cardOf(inst); let w=1;
  if(S.drawBoostMem&&S.drawBoostMem.includes(c.mem))w*=5;
  if(S.drawBoostDef&&S.drawBoostDef.includes(inst.def))w*=5;
  return w;}
-function drawCards(n){ let drawn=0;
- for(let k=0;k<n;k++){ if(S.hand.length>=handLimit())break;
-  if(S.deck.length===0){ if(S.discard.length===0)break; S.deck=shuffle(S.discard.splice(0)); onDeckOut(); if(S.deck.length===0)break; }
-  const pool=S.deck.filter(drawable); const src=pool.length?pool:S.deck;
-  let tw=0; src.forEach(d=>tw+=drawWeight(d));
-  let r=Math.random()*tw, pick=src[0];
-  for(const d of src){ r-=drawWeight(d); if(r<=0){pick=d;break;} }
+function drawCards(n,capOverride){ let drawn=0; const cap=capOverride!==undefined?capOverride:handLimit();
+ for(let k=0;k<n;k++){ if(S.hand.length>=cap)break;
+  let pool=S.deck.filter(drawable);
+  if(!pool.length){ /* 引けるカードが山札に無い場合は捨て札を再構成してから引き直す（制限カードだけが残っても無理に引かない） */
+   if(S.discard.length===0)break; S.deck=S.deck.concat(shuffle(S.discard.splice(0))); onDeckOut();
+   pool=S.deck.filter(drawable); if(!pool.length)break; }
+  let tw=0; pool.forEach(d=>tw+=drawWeight(d));
+  let r=Math.random()*tw, pick=pool[0];
+  for(const d of pool){ r-=drawWeight(d); if(r<=0){pick=d;break;} }
   S.deck.splice(S.deck.indexOf(pick),1); S.hand.push(pick); drawn++; onDraw(pick);
  }
  return drawn;}
@@ -566,9 +574,12 @@ function onDraw(inst){ const c=cardOf(inst); const nf=nfIndex(); CURDEF=inst.def
  if(inst.def==="fruit"&&deckTotal()<=20){inst.bless=(inst.bless||0)+12;}
 }
 function permCutDef(mem,amt,deckOnly){ S.deck.forEach(h=>{if(cardOf(h).mem===mem)h.bless=(h.bless||0)-amt;}); }
-function reshuffle(reset){ const hand=S.hand.splice(0); hand.forEach(h=>{h.collectProg=0; h.fired=false; S.discard.push(h);});
+function reshuffle(reset){ const prev=S.hand.length; const hand=S.hand.splice(0); hand.forEach(h=>{h.collectProg=0; h.fired=false; S.discard.push(h);});
  if(reset){ S.deck=S.deck.concat(S.discard.splice(0)); shuffle(S.deck); }
- drawCards(handLimit()); }
+ /* 手札減少効果（ステージのセクション効果）を受けている場合を除き、リシャッフル時は現在の手札と同じ枚数まで引く（上限超過可） */
+ const reduced=(S.stage.id==="A"&&(S.secIdx===2||S.secIdx===4))||(S.stage.id==="B"&&S.secIdx===3);
+ const target=reduced?handLimit():Math.max(handLimit(),prev);
+ drawCards(target,target); }
 /* ===== ログ ===== */
 function log(t){ S.lastLog=t; const el=document.getElementById("ui-lastlog"); if(el)el.textContent=t; }
 /* ===== スキル効果 ===== */
@@ -636,7 +647,7 @@ function applySkill(inst){ const c=cardOf(inst); const nf=nfIndex(); const moodA
    else { S.deck.forEach(h=>{if(cardOf(h).mem==="Izumi")h.bless=(h.bless||0)+4;}); } break;
  case "g102": S.deck.concat(S.hand).forEach(h=>{if(h!==inst)h.bless=(h.bless||0)+3;}); reshuffle(true); S.heatSec+=30; S.beliefSec=true; break;
  case "g101": S.hand.forEach(h=>{if(h!==inst)h.bless=(h.bless||0)+3;}); gainLovePct(3.2,"stage","Sachi"); addVolt(16,"Sachi"); S.protect=Math.min(100,S.protect+4); break;
- case "blast": if(!S.ignHime){ reshuffle(true); S.drawBoostMem=["Rurino","Hime"]; S.deck.forEach(h=>{if(cardOf(h).mem==="Hime")h.bless=(h.bless||0)+9;}); S.ignHime=true; log("姫芽がイグニッションモード！"); }
+ case "blast": if(!S.ignHime){ S.drawBoostMem=["Rurino","Hime"]; reshuffle(true); S.deck.forEach(h=>{if(cardOf(h).mem==="Hime")h.bless=(h.bless||0)+9;}); S.ignHime=true; log("姫芽がイグニッションモード！"); }
    else { gainBH(222,"Hime"); gainLovePct(2222,"sec","Hime"); addVolt(222,"Hime"); S.capStage+=222; hurtMental(22); S.ignHime=false; } break;
  }
  tokenUsed(c.fx);
@@ -740,6 +751,7 @@ function endLive(){ S.over=true; S.playing=false; collectHearts();
  drawGraph(document.getElementById("res-graph"),true);
  renderUsage(); }
 function tick(dt){ if(!S||!S.playing||S.over)return;
+ if(S.paused){ renderLive(); return; }
  if(S.ct>0)S.ct=Math.max(0,S.ct-dt);
  if(S.lock>0)S.lock=Math.max(0,S.lock-dt);
  if(S.waiting){ if(!usableSkillExists()){S.waiting=false;} renderLive(); return; }
@@ -767,6 +779,7 @@ function faceHTML(def,opts){ opts=opts||{}; const c=CARDS[def]; const t=TYPES[c.
  <div class="cost">${cost}</div><div class="mood mood-${c.mood}">${moodI}</div>
  <div class="ticon" style="background:${t.c}">${t.i}</div>
  <div class="namebar"><span class="cn">${c.name}</span><span class="sk">${opts.sub||c.skill.name}</span></div>
+ ${opts.badge?`<span class="usebadge${opts.badgeCls?" "+opts.badgeCls:""}">${opts.badge}</span>`:""}
  ${opts.cnt!==undefined?`<span class="cnt">${opts.cnt}</span>`:""}</div>`; }
 function renderHome(){ const st=stg();
  $("stage-list").innerHTML=STAGES.map((s,i)=>`<button class="stage-chip${i===curStage?" sel":""}" data-stage="${i}"><b>ステージ${s.id}『${s.song}』</b><span>センター：${s.centerName}／${s.members.reduce((a,m)=>a+1+(m[2]?1:0),0)+s.free.length}枚</span><span>${s.stageFx}</span></button>`).join("");
@@ -801,6 +814,8 @@ function renderLive(){ if(!S)return; const st=S.stage;
  $("ui-ap").textContent=S.apInfSec?"∞":Math.floor(S.ap);
  $("ui-wait").innerHTML="";
  const wb=$("ui-waitband"); if(wb)wb.classList.toggle("hidden",!S.waiting);
+ const pbd=$("ui-pauseband"); if(pbd)pbd.classList.toggle("hidden",!S.paused);
+ const pb=$("btn-pause"); if(pb)pb.textContent=S.paused?"▶ 再開":"⏸ 停止";
  const rb=$("btn-resume"); if(rb)rb.onclick=e=>{ if(e&&e.stopPropagation)e.stopPropagation(); S.waiting=false; S.waitCycle=0; renderLive(); };
  $("ui-ct").innerHTML=S.ct>0?`<div class="ctbanner">クールタイム ${S.ct.toFixed(1)}秒（SPは使用可）</div>`:(S.lock>0?`<div class="ctbanner">メンタルダウン回復中 ${S.lock.toFixed(1)}秒</div>`:"");
  let abs=""; if(S.absorbAttr)abs+=`アトラクト吸収中：${Math.floor(S.absorbAttr.pool)}% `;
@@ -817,7 +832,11 @@ function renderLive(){ if(!S)return; const st=S.stage;
   const dis=unusable?" ctdis":" ok";
   const glow=(!unusable&&moodCat()===c.mood)?" glow":"";
   const fanA=S.hand.length>1?((hi-(S.hand.length-1)/2)*4):0;
-  return faceHTML(h.def,{w:64,h:88,cost,cls:(selUid===h.uid?"sel":"")+dis+glow,style:`--fan:${fanA}deg`}); }).join("");
+  let badge=null,badgeCls="";
+  if(c.useMax)badge=`残り${Math.max(0,c.useMax-h.uses)}`;
+  else if(c.grad)badge=`残り${Math.max(0,c.grad-h.uses)}`;
+  if(h.def==="blast"&&S.ignHime){badge="IGN";badgeCls="ign";}
+  return faceHTML(h.def,{w:64,h:88,cost,cls:(selUid===h.uid?"sel":"")+dis+glow,style:`--fan:${fanA}deg`,badge,badgeCls}); }).join("");
  hand.querySelectorAll(".face").forEach((f,i)=>{ f.onclick=()=>{ const inst=S.hand[i];
    if(selUid===inst.uid){ if(useCard(inst))selUid=null; } else { selUid=inst.uid; showDetail(inst); } renderLive(); }; });
  /* 本家風HUD更新（アーチ進行／円形ゲージ／SPパネル） */
@@ -836,8 +855,10 @@ function renderLive(){ if(!S)return; const st=S.stage;
 }
 function showDetail(inst){ const c=cardOf(inst); const cost=effApCost(inst);
  const dt=$("ui-detail");
- dt.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>${c.member}［${c.name}］</b> AP${cost}<br><span class="tbadge" style="background:${(TYPES[c.main]||{}).c||"#888"}">${(TYPES[c.main]||{}).n||""}</span>スキル「${c.skill.name}」：${c.skill.desc}<br>特性「${c.trait.name}」：${c.trait.desc}${c.sp?`<br>SP「${c.sp.name}」AP${c.sp.ap}：${c.sp.desc}`:""}${c.exsp?`<br>EX SP「${c.exsp.name}」：${c.exsp.desc}`:""}`;
+ const ignNote=inst.def==="blast"?(S.ignHime?`<br><b>現在：イグニッションモード中</b>（スキルはIGN版・AP22）`:`<br>現在：通常モード（スキル使用でイグニッションモード突入）`):"";
+ dt.innerHTML=`<button class="xbtn" id="btn-detail-close">×</button><button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>${c.member}［${c.name}］</b> AP${cost}<br><span class="tbadge" style="background:${(TYPES[c.main]||{}).c||"#888"}">${(TYPES[c.main]||{}).n||""}</span>効果「${c.skill.name}」：${c.skill.desc}<div class="dsep"></div>特性「${c.trait.name}」：${c.trait.desc}${ignNote}${c.sp?`<br>SP「${c.sp.name}」AP${c.sp.ap}：${c.sp.desc}`:""}${c.exsp?`<br>EX SP「${c.exsp.name}」：${c.exsp.desc}`:""}`;
  dt._uid=inst.uid; dt._cost=cost; dt.classList.remove("hidden");
+ const xb=$("btn-detail-close"); if(xb)xb.onclick=e=>{ if(e&&e.stopPropagation)e.stopPropagation(); selUid=null; dt._uid=null; dt.classList.add("hidden"); };
  const b=$("btn-use"); if(b)b.onclick=()=>{ if(useCard(inst))selUid=null; renderLive(); }; }
 function syncDetail(){ const dt=$("ui-detail"); if(!dt||!S)return;
  const inst=selUid!=null?S.hand.find(h=>h.uid===selUid):null;
@@ -873,13 +894,14 @@ $("btn-menu").onclick=()=>{ if(!S)return; const st=S.stage;
  const q=$("btn-menu-quit"); if(q)q.onclick=()=>{ $("modal").classList.add("hidden"); $("btn-quit").onclick(); };
 };
 $("btn-wait").onclick=()=>{ if(S){S.waitOn=!S.waitOn; if(!S.waitOn)S.waiting=false; renderLive();} };
+$("btn-pause").onclick=()=>{ if(S){S.paused=!S.paused; renderLive();} };
 $("ui-stage").onclick=()=>{ if(S&&S.playing){ const g=collectHearts(); if(g>0){ $("ui-pop").textContent="+"+fmt(g); setTimeout(()=>$("ui-pop").textContent="",900); } renderLive(); } };
 $("btn-help").onclick=()=>{ $("modal-box").innerHTML=`<h2>遊び方（105期9月仕様）</h2><div class="note">
 ・2025年9月時点の仕様：ハート上限は最大100,000、ボルテージ上限Lv100（フィーバー時200）、アトラクト上限1億%。一度の回収で得られるLOVEには上限があり、ハート回収数・ボルテージLv・アトラクトで解放されます（最大で基礎値の590倍）。<br>
 ・スキルを使うとクールタイム（1秒）が発生し、次のスキルが出せません。SP・EX SPはクールタイム中も使用できます。<br>
 ・ハートはステージをタップで回収。手札にあるハートコレクト特性のカードは、回収数に応じて追加のスキルハートを獲得します（連撃）。CT中の回収でも発動します。<br>
 ・［片翼のトリバガ］桂城泉などの吸収スキルは、1セクションの間効果を吸収し、次のセクションで倍率をかけて放出します。<br>
-・AUTO WAIT：カード使用後0.7秒ごとに、使用できるカードがあれば自動で停止します（停止中もCTは進みます）。<br>
+・AUTO WAIT：カード使用後0.7秒ごとに、使用できるカードがあれば自動で停止します（停止中もCTは進みます）。画面上部の「⏸ 停止」ボタンでいつでも一時停止できます（AUTO WAITとは別に、曲の進行そのものが止まります）。<br>
 ・EX SPは通常SPとは別枠です。LRカード（［幸せのリボン］夕霧綴理／［be proud］乙宗梢）が編成されているステージでは、SPボタンの横にEX SPボタンが追加で表示され、それぞれライブ中1回ずつ使用できます。リボンのEX SP中はボルテージPt獲得がLOVE増加とAP回復に変換され（変換式は簡略化）、フォースのEX SP終了時はAPが上限まで戻ります。<br>
 ・メンタルが0になるとメンタルダウン（ボルテージ-3Lv、しばらくスキル不可）。ビリーフ効果中はダウンしません。<br>
 ・数値・効果はWiki（llll_wiki）で照合したスキルLv14時点のものです。クールタイムは1秒に設定しています。［四蓮琴之武］花帆のSPのAP回復量（Gamerch記載+4）は仮置きです。</div>
@@ -887,7 +909,7 @@ $("btn-help").onclick=()=>{ $("modal-box").innerHTML=`<h2>遊び方（105期9月
  $("modal").classList.remove("hidden"); };
 renderHome();
 setInterval(()=>tick(0.1),100);
-window.__game={get S(){return S;},startLive,useCard,useSP,useEX,collectHearts,tick,STAGES,CARDS,effApCost,usableSkillExists,setStage:i=>{curStage=i;aceKey=null;renderHome();}};
+window.__game={get S(){return S;},startLive,useCard,useSP,useEX,collectHearts,tick,STAGES,CARDS,effApCost,usableSkillExists,drawCards,reshuffle,drawable,showDetail,setStage:i=>{curStage=i;aceKey=null;renderHome();}};
 /*__END__*/
 
 

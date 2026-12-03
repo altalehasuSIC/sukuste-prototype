@@ -74,6 +74,12 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .detail.popshow{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .detail b{color:#ffb3d1}
 .detail .usebtn{float:right;background:#ff1493;color:#fff;border:none;border-radius:14px;padding:4px 12px;font-size:.72rem;pointer-events:auto;cursor:pointer}
+.detail .closebtn{float:right;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;width:20px;height:20px;line-height:1;font-size:.8rem;margin-left:6px;pointer-events:auto;cursor:pointer;padding:0}
+.detail .dsep{border-top:1.5px solid rgba(255,255,255,.55);margin:5px 0}
+.detail .dlabel{display:inline-block;background:#ff4081;color:#fff;border-radius:5px;padding:0 5px;font-weight:bold;font-size:.92em;margin-right:2px}
+.detail .dlabel.tr{background:#7e57c2}
+.detail .dsp{margin-top:4px;opacity:.92}
+.face .ubadge{position:absolute;right:2px;bottom:2px;background:#ff4081;color:#fff;font-size:.78em;font-weight:bold;border-radius:8px;padding:0 5px;z-index:4;border:1px solid #fff;line-height:1.5}
 .handarea{height:118px;flex:none;display:flex;align-items:flex-end;justify-content:center;padding:4px 0 0;overflow:hidden}
 .ticon{position:absolute;left:2px;top:1.92em;width:1.55em;height:1.55em;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:1.5px solid #fff;font-size:.95em;z-index:3;text-shadow:0 1px 2px rgba(0,0,0,.45);box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tbadge{display:inline-block;color:#fff;border-radius:6px;padding:0 4px;font-size:.88em;font-weight:bold;margin-right:2px}
@@ -149,6 +155,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="archbar">
 <button class="btn-sub skipbtn" id="btn-quit">SKIP ▸</button>
 <div class="arch"><div class="archfill" id="ui-archfill"></div></div>
+<button class="btn-sub menubtn" id="btn-pause">⏸</button>
 <button class="btn-sub menubtn" id="btn-menu">≡</button>
 </div>
 <div class="lovebar"><span class="lv" id="ui-love">0</span><span style="font-size:.8rem;color:#ff9ec8">LOVE</span>
@@ -285,11 +292,12 @@ function chibiSVG(mem){
 function faceHTML(c,opt){
  opt=opt||{};const w=opt.w||64,h=Math.round(w*1.4);const fs=(opt.fs||11);
  const cnt=opt.count!=null?`<span class="cnt">${opt.count}回</span>`:"";
+ const bd=opt.badge?`<span class="ubadge">${opt.badge}</span>`:"";
  const t=c?(TYPEMAP[c.main]||TYPEMAP.special):TYPEMAP.special;
  return `<div class="face mem-${c.mem} ${c.ace?"ace":""}" style="width:${w}px;height:${h}px;font-size:${fs}px;--tc:${t.color}" ${opt.attrs||""}>
  <div class="art">${chibiSVG(c.mem)}</div>
  <span class="cost">${opt.cost!=null?opt.cost:c.ap}</span><span class="ticon" style="background:${t.color}">${t.icon}</span>
- ${cnt}</div>`;
+ ${cnt}${bd}</div>`;
 }
 function memberBlocks(counts){
  const mems=["Kaho","Sayaka","Rurino","Kozue","Tsuzuri","Megumi"];
@@ -361,9 +369,14 @@ if(G.stage.id==="A"&&G.section===2&&(c.mem==="Tsuzuri"||c.mem==="Rurino"))ap-=3;
 return Math.max(1,Math.round(ap));
 }
 function newInst(id){return{id,cnt:{tsuzuriUse:0,kozueUse:0,megumiUse:0},heartCount:0,heartDone:false,groovy:false}}
+function useBadge(h){
+if(h.id==="saya_lttf")return "残り"+Math.max(0,3-G.lttfShots);
+if(h.id==="tsuzu_db"&&G.accumDB>0)return "×"+G.accumDB;
+return null;
+}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function drawOne(prefer){
-if(G.hand.length>=handLimit())return;
+function drawOne(prefer,cap){
+if(G.hand.length>=(cap!=null?cap:handLimit()))return;
 if(!G.deck.length){if(!G.discard.length)return;G.deck=shuffle(G.discard.splice(0));log("捨札を山札に戻した")}
 let idx=-1;
 const weights=G.deck.map(inst=>{let w=1;const c=cardById(inst.id);
@@ -411,8 +424,9 @@ for(const h of G.hand){if(h.id==="kozu_tou"&&!h.heartDone){h.heartCount+=n;if(h.
 updateUI();return gain;
 }
 function reshuffle(usedInst){
+const keep=Math.max(handLimit(),G._preUseHand||0);
 for(const h of [...G.hand]){G.discard.push(h)}G.hand=[];
-fillHand();
+let guard=0;while(G.hand.length<keep&&guard++<40)drawOne(null,keep);
 }
 function onUseTraits(used){
 for(const h of G.hand){
@@ -446,9 +460,10 @@ case "megu_fuyu":gainHearts(13,c);if(voltLv()>=8)recoverMental(13,c);break;
 }
 }
 function playCard(idx){
-if(!G||!G.playing||G.lock>0)return;
+if(!G||!G.playing||G.lock>0||G.paused)return;
 const inst=G.hand[idx];if(!inst)return;const c=cardById(inst.id);const cost=effAp(inst);
 if(G.ap<cost){msg("APが足りない");return}
+G._preUseHand=G.hand.length;
 G.ap-=cost;G.sel=-1;G.hand.splice(idx,1);G.discard.push(inst);G.usage[inst.id]=(G.usage[inst.id]||0)+1;
 log(`${c.member}［${c.name}］${c.skill.name}（AP${cost}）`);
 onUseTraits(c);
@@ -457,7 +472,7 @@ if(inst.id==="saya_lttf")fillHand("Megumi");else fillHand();
 updateUI();
 }
 function useSP(){
-if(!G||!G.playing||G.spUsed||G.lock>0)return;
+if(!G||!G.playing||G.spUsed||G.lock>0||G.paused)return;
 const c=cardById(G.stage.spCard);const sp=c.sp;
 if(G.ap<sp.ap){msg("APが足りない");return}
 G.ap-=sp.ap;G.spUsed=true;log(`★SP ${c.member}［${c.name}］${sp.name}（AP${sp.ap}）`);
@@ -492,12 +507,14 @@ function startLive(){
  fillHand();
  $("ui-chibis").innerHTML=["Kaho","Sayaka","Rurino","Kozue","Tsuzuri","Megumi"].map(m=>`<div class="chibi c-${m}">${INITIAL[m]}</div>`).join("");
  $("scr-home").classList.add("hidden");$("scr-result").classList.add("hidden");$("scr-live").classList.remove("hidden");
+ $("btn-pause").textContent="⏸";
  sectionStart(true);log(`ライブ開始：${s.song}（センター${s.center}）`);
  clearInterval(timer);let last=Date.now();
  timer=setInterval(()=>{if(!G||!G.playing)return;const now=Date.now();const dt=(now-last)/1000;last=now;tick(dt)},100);
  updateUI();
 }
 function tick(dt){
+ if(G.paused)return;
  G.time+=dt;
  G.beatAcc=(G.beatAcc||0)+dt;G.secAcc=(G.secAcc||0)+dt;G.histAcc=(G.histAcc||0)+dt;
  if(G.lock>0)G.lock=Math.max(0,G.lock-dt);
@@ -529,15 +546,16 @@ function msg(t){const p=$("ui-pop");if(p){p.textContent=t;setTimeout(()=>{if(p.t
 function showDetail(){
  const d=$("ui-detail");if(!G||G.sel<0||!G.hand[G.sel]){d.classList.remove("popshow");return}
  const h=G.hand[G.sel];const c=cardById(h.id);const cost=effAp(h);
- d.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>［${c.name}］${c.member}</b> ${c.skill.name}：${c.skill.desc}<br>特性 ${c.trait.name}：${c.trait.desc}／SP ${c.sp.name}：${c.sp.desc}`;
+ d.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><button class="closebtn" id="btn-detail-close" aria-label="閉じる">×</button><b>［${c.name}］${c.member}</b><div><span class="dlabel">効果</span>（${c.skill.name}）：${c.skill.desc}</div><div class="dsep"></div><div><span class="dlabel tr">特性</span>（${c.trait.name}）：${c.trait.desc}</div><div class="dsp">SP（${c.sp.name}／AP${c.sp.ap}）：${c.sp.desc}</div>`;
  $("btn-use").onclick=()=>playCard(G.sel);
+ const cb=$("btn-detail-close");if(cb)cb.onclick=()=>{G.sel=-1;G._hsig=null;G._dsig=null;d.classList.remove("popshow");updateUI()};
  d.classList.add("popshow");
 }
 function updateUI(){
  if(!G)return;const s=G.stage;
  $("ui-love").textContent=Math.floor(G.love).toLocaleString();$("ui-target").textContent=s.target.toLocaleString();
  $("ui-time").textContent=Math.max(0,Math.ceil(SONG_SEC-G.time));
- $("ui-song").textContent=`♪ ${s.song} ／ センター ${s.center}${G.lock>0?` ／ スキル不可 ${G.lock.toFixed(0)}秒`:""}`;
+ $("ui-song").textContent=`♪ ${s.song} ／ センター ${s.center}${G.lock>0?` ／ スキル不可 ${G.lock.toFixed(0)}秒`:""}${G.paused?" ／ ⏸一時停止中":""}`;
  $("ui-hearts").textContent=G.hearts;$("ui-cap").textContent=50;
  $("ui-attr").textContent=(G.attrStage+G.attrSection).toFixed(1);
  $("ui-deck").textContent=G.deck.length;$("ui-discard").textContent=G.discard.length;
@@ -550,11 +568,11 @@ function updateUI(){
  spb.textContent=G.spUsed?"SP 使用済み":`SP：${spc.member}［${spc.name}］${spc.sp.name}（AP${spc.sp.ap}）`;
  spb.disabled=G.spUsed||G.ap<spc.sp.ap||G.lock>0;
  if(G.sel>=G.hand.length)G.sel=-1;
- const moodCat=G.mood>10?"happy":G.mood<-10?"mellow":"neutral";const hsig=G.hand.map(h=>h.id+effAp(h)).join(",")+`|${G.sel}|${G.lock>0}|${moodCat}|${G.hand.map(h=>G.ap>=effAp(h)).join("")}`;
+ const moodCat=G.mood>10?"happy":G.mood<-10?"mellow":"neutral";const hsig=G.hand.map(h=>h.id+effAp(h)).join(",")+`|${G.sel}|${G.lock>0}|${moodCat}|${G.hand.map(h=>G.ap>=effAp(h)).join("")}|${G.lttfShots}|${G.accumDB}`;
  if(G._hsig!==hsig){G._hsig=hsig;
   $("ui-hand").classList.toggle("n8",G.hand.length>=8);
   $("ui-hand").innerHTML=G.hand.map((h,i)=>{const c=cardById(h.id);const cost=effAp(h);
-   return faceHTML(c,{w:70,fs:11,cost,attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${G.ap<cost||G.lock>0?"dis":"ok"} ${c.mood===moodCat&&G.ap>=cost&&G.lock<=0?"glow":""} `)}).join("");
+   return faceHTML(c,{w:70,fs:11,cost,badge:useBadge(h),attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${G.ap<cost||G.lock>0?"dis":"ok"} ${c.mood===moodCat&&G.ap>=cost&&G.lock<=0?"glow":""} `)}).join("");
   document.querySelectorAll(".handcard").forEach(el=>el.onclick=()=>{const i=+el.dataset.i;if(G.sel===i){playCard(i)}else{G.sel=i;G._hsig=null;showDetail();updateUI()}});
  }
  const dsig=`${G.sel}|${G.sel>=0&&G.hand[G.sel]?effAp(G.hand[G.sel]):0}`;
@@ -563,8 +581,9 @@ function updateUI(){
  const lg=$("ui-lastlog");if(lg&&G.logs.length)lg.textContent=G.logs[0];
 }
 function updateSel(){document.querySelectorAll(".handcard").forEach((el,i)=>el.classList.toggle("sel",i===G.sel))}
-$("ui-stage").onclick=()=>{if(G&&G.playing){const g=collectHearts(false);if(g>0)msg(`+${g.toLocaleString()}`)}};
+$("ui-stage").onclick=()=>{if(G&&G.playing&&!G.paused){const g=collectHearts(false);if(g>0)msg(`+${g.toLocaleString()}`)}};
 $("btn-sp").onclick=useSP;
+$("btn-pause").onclick=()=>{if(!G||!G.playing)return;G.paused=!G.paused;$("btn-pause").textContent=G.paused?"▶":"⏸";if(G.paused)msg("一時停止中");updateUI()};
 $("btn-start").onclick=startLive;
 $("btn-quit").onclick=backHome;
 $("btn-back").onclick=backHome;

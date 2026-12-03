@@ -125,7 +125,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 .sppanel #ui-spface{cursor:pointer;display:flex;justify-content:center}
 .sppanel #ui-spface.used{filter:grayscale(1) brightness(.6);opacity:.55}
 .sppanel .spbtn{width:100%;flex:none;margin-top:4px;padding:4px 2px;font-size:.54rem;min-height:30px;border-radius:10px;line-height:1.25}
-.pillrow{display:flex;justify-content:space-between;gap:6px;margin-top:5px}
+.pillrow{display:flex;justify-content:space-between;gap:6px;margin-top:5px;position:relative;z-index:10}
 .pill{background:linear-gradient(180deg,#ffe082,#ffb300);color:#4e2600;border-radius:999px;padding:3px 14px;font-size:.72rem;font-weight:bold;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .glab{position:absolute;top:3px;font-size:.55rem;font-weight:bold;color:rgba(255,255,255,.8);letter-spacing:1px;z-index:2;pointer-events:none}
 #scr-live{position:relative}
@@ -135,6 +135,10 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 #ui-wait{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:6;pointer-events:none}
 .waitband{background:rgba(18,14,28,.82);color:#fff;text-align:center;font-weight:bold;font-size:1.15rem;letter-spacing:2px;padding:9px 6px;box-shadow:0 2px 10px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;gap:10px}
 .waitband .waitbtn{pointer-events:auto;margin-left:0}
+#ui-detail .dsep{border-top:1.5px solid rgba(255,255,255,.55);margin:5px 0}
+#ui-pause{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:7;pointer-events:none}
+.pauseband{background:rgba(21,101,192,.88);color:#fff;text-align:center;font-weight:bold;font-size:1.05rem;letter-spacing:2px;padding:9px 6px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+.face .ubadge{position:absolute;right:2px;bottom:2px;background:#e91e63;color:#fff;font-size:.62em;font-weight:bold;border-radius:8px;padding:0 5px;z-index:4;border:1px solid #fff;line-height:1.6;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .pilegrid{display:flex;flex-wrap:wrap;gap:8px 4px;justify-content:center}
 .pileitem{width:52px;text-align:center}
 .pilename{font-size:.52rem;color:#555;line-height:1.25;margin-top:2px}
@@ -163,7 +167,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 </div>
 <!-- LIVE -->
 <div class="screen hidden" id="scr-live">
-<div class="archbar"><button class="archbtn" id="btn-quit">◀ SKIP</button><div class="archtrack"><div class="archfill" id="ui-progfill"></div></div><button class="archbtn menu" id="btn-menu">≡</button></div>
+<div class="archbar"><button class="archbtn" id="btn-quit">◀ SKIP</button><div class="archtrack"><div class="archfill" id="ui-progfill"></div></div><button class="archbtn" id="btn-pause">⏸</button><button class="archbtn menu" id="btn-menu">≡</button></div>
 <div class="lovebar"><span class="lv" id="ui-love">0</span><span style="font-size:.8rem;color:#ff9ec8">LOVE</span>
 <span class="tg">目標 <span id="ui-target"></span><br>残り <span id="ui-time"></span>秒</span></div>
 <div class="stagewrap">
@@ -173,6 +177,7 @@ button{font-family:inherit;cursor:pointer;border:none;font-weight:bold}
 <div class="gainpop" id="ui-pop"></div>
 </div>
 <div id="ui-wait"></div>
+<div id="ui-pause"></div>
 <div class="autopanel"><div class="autotitle">AUTO</div><button class="btn-sub" id="btn-wait"></button></div>
 <div class="sppanel"><div class="sptitle">SP</div><div id="ui-spface"></div><button class="spbtn" id="btn-sp"></button></div>
 </div>
@@ -305,13 +310,14 @@ function chibiSVG(mem){
 function faceHTML(c,opt){
 opt=opt||{};const w=opt.w||64,h=Math.round(w*1.4);const fs=(opt.fs||11);
 const cnt=opt.count!=null?`<span class="cnt">${opt.count}回</span>`:"";
+const bd=opt.badge?`<span class="ubadge">${opt.badge}</span>`:"";
  const t=c?(TYPEMAP[c.main]||TYPEMAP.special):TYPEMAP.special;
 const empty=opt.empty?`<div class="face" style="width:${w}px;height:${h}px;font-size:${fs}px;background:repeating-linear-gradient(45deg,#ccc,#ccc 6px,#ddd 6px,#ddd 12px);border:2px dashed #999"><div class="namebar"><span class="cn" style="color:#666;text-shadow:none">空き</span></div></div>`:"";
 if(opt.empty)return empty;
 return `<div class="face mem-${c.mem} ${c.ace?"ace":""}" style="width:${w}px;height:${h}px;font-size:${fs}px;--tc:${t.color}" ${opt.attrs||""}>
 <div class="art">${chibiSVG(c.mem)}</div>
 <span class="cost">${opt.cost!=null?opt.cost:c.ap}</span><span class="ticon" style="background:${t.color}">${t.icon}</span>
- ${cnt}</div>`;
+ ${cnt}${bd}</div>`;
 }
 function memberBlocks(counts){
 return MEMBERS.map(m=>{
@@ -374,8 +380,8 @@ function effAp(inst){
 }
 function newInst(id){return{id,cnt:{mirapUse:0},bless:0}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function drawOne(preferMem){
- if(G.hand.length>=handLimit())return;
+function drawOne(preferMem,force){
+ if(!force&&G.hand.length>=handLimit())return;
  if(!G.deck.length){if(!G.discard.length)return;G.deck=shuffle(G.discard.splice(0));log("捨札を山札に戻した")}
  let idx=G.deck.length-1;
  const weights=G.deck.map(inst=>{let w=1;const c=cardById(inst.id);
@@ -386,6 +392,7 @@ function drawOne(preferMem){
  const inst=G.deck.splice(idx,1)[0];G.hand.push(inst);onDraw(inst);
 }
 function fillHand(preferMem){let guard=0;while(G.hand.length<handLimit()&&guard++<30)drawOne(preferMem)}
+function drawUpTo(n,preferMem){let guard=0;while(G.hand.length<n&&guard++<40){const before=G.hand.length;drawOne(preferMem,true);if(G.hand.length===before)break}}
 function onDraw(inst){
  const c=cardById(inst.id);
  if(inst.id==="kaho_ast"){gainHearts(5,c);recoverMental(10,c);G.extendSection+=1;log("特性：ASTERISM ドローでBH5回分＋メンタル回復＋手札上限+1")}
@@ -437,18 +444,20 @@ function collectHearts(auto){
  updateUI();return gain;
 }
 function reshuffleNormal(){
- for(const h of[...G.hand])G.discard.push(h);G.hand=[];fillHand();
+ const n=G.hand.length;
+ for(const h of[...G.hand])G.discard.push(h);G.hand=[];drawUpTo(n);
 }
 function reshuffleReset(){
+ const n=G.hand.length;
  for(const h of[...G.hand])G.discard.push(h);G.hand=[];
- G.deck=shuffle(G.deck.concat(G.discard.splice(0)));fillHand();
+ G.deck=shuffle(G.deck.concat(G.discard.splice(0)));drawUpTo(n);
  log("山札リセット型リシャッフル");
 }
 function setIgnition(on,reason){
  if(G.ignition===on)return;G.ignition=on;log(on?`🔥イグニッションモード突入（${reason}）`:`イグニッションモード解除（${reason}）`);
 }
-const IGN_QUALIFY=["kozu_key","hime_josho","sachi","megu_josho","ruri_zen"];
-function onUseTraits(used,inst){
+const IGN_QUALIFY=["kozu_key","hime_josho","sachi","megu_josho","ruri_zen","megu_zen","edel_rit"];
+function onUseTraits(used,inst,ignAtPlay){
  const usedIsMirap=MIRAP.includes(used.mem);
  for(const h of G.hand){
   const hc=cardById(h.id);
@@ -463,7 +472,7 @@ function onUseTraits(used,inst){
    if(h.id==="tsuzu_key"){gainVolt(10,hc);gainHearts(4,hc);log("特性：エンパシー Pt+10＋BH4回分")}
   }
  }
- if(G.ignition&&(used.id==="ruri_josho"||used.id==="megu_josho"||used.id==="hime_josho")){
+ if(ignAtPlay&&(used.id==="ruri_josho"||used.id==="megu_josho"||used.id==="hime_josho")){
   G.tryCount[used.id]=(G.tryCount[used.id]||0)+1;
   if(used.id==="hime_josho"){for(const m of MIRAP)G.discMem[m]=(G.discMem[m]||0)+3}
   else{for(const m of MIRAP)G.discMem[m]=(G.discMem[m]||0)+3}
@@ -474,13 +483,13 @@ function onUseTraits(used,inst){
   for(const m of MIRAP)G.discMem[m]=(G.discMem[m]||0)+9;G.preferMirap=true;
   reshuffleReset();
  }
- if(used.id==="hime_zen"&&G.ignition){
+ if(used.id==="hime_zen"&&ignAtPlay){
   for(const h of G.hand)if(MIRAP.includes(cardById(h.id).mem))h.bless=(h.bless||0)+9;
   log("特性：手札のみらぱAP-9");
  }
 }
-function applySkill(inst){
- const c=cardById(inst.id);const ign=G.ignition;
+function applySkill(inst,ignAtPlay){
+ const c=cardById(inst.id);const ign=ignAtPlay;
  switch(inst.id){
   case "kaho_ast":for(let i=0;i<3;i++)gainHearts(5,c);G.attractBoosts.push({pct:16.2,uses:3,scope:"all"});reshuffleReset();break;
   case "saya_lttf":{gainVolt(16,c);gainAttractStage(1.6,c);let shot=false;if(G.lttfShots<3){G.lttfShots++;G.apF=Math.min(20,G.apF+5);shot=true}if(voltLv()<=3){G.apF=Math.min(20,G.apF+5);log("チル効果：AP+5"+(shot?"＋ショットAP+5":""))}break}
@@ -505,6 +514,7 @@ function applySkill(inst){
 const EXCLUDE_AFTER=["edel","edel_prin","edel_rit","dress_heart","dress_wide"];
 function playCard(idx){
  if(!G||!G.playing||G.lock>0||G.useCd>0)return;
+ if(G.paused){msg("一時停止中です");return}
  const inst=G.hand[idx];if(!inst)return;const c=cardById(inst.id);const cost=effAp(inst);
  if(Math.floor(G.apF)<cost){msg("APが足りない");return}
  G.apF-=cost;G.sel=-1;G.useCd=0.5;G.hand.splice(idx,1);
@@ -514,8 +524,9 @@ function playCard(idx){
  if(!excluded)G.discard.push(inst);else log(`［${c.name}］はデッキから除外された`);
  G.usage[inst.id]=(G.usage[inst.id]||0)+1;G.useCount++;
  log(`${c.member}［${c.name}］${c.skill.name}（AP${cost}）`);
- onUseTraits(c,inst);
- applySkill(inst);
+ const ignAtPlay=G.ignition;
+ onUseTraits(c,inst,ignAtPlay);
+ applySkill(inst,ignAtPlay);
  if(G.stage.id==="A"&&c.main==="wide"){G.apF=Math.min(20,G.apF+3);log("ステージ効果：ハート上限変動スキルでAP+3")}
  if(G.stage.id==="B"&&G.useCount%5===0){reshuffleNormal();G.mental=Math.max(0,G.mental-10);log("ステージ効果：5回使用ごとにリシャッフル＋メンタル-10%")}
  if(G.stage.id==="C"&&G.useCount%10===0){G.apF=Math.min(20,G.apF+20);log("ステージ効果：10回使用ごとにAP+20")}
@@ -525,6 +536,7 @@ function playCard(idx){
 }
 function useSP(){
  if(!G||!G.playing||G.spUsed||G.lock>0||G.useCd>0)return;
+ if(G.paused){msg("一時停止中です");return}
  const c=cardById(G.stage.spCard);const sp=c.sp;
  if(Math.floor(G.apF)<sp.ap){msg("APが足りない");return}
  G.apF-=sp.ap;G.useCd=0.5;G.spUsed=true;G.usage["SP:"+(c.id)]=1;
@@ -554,7 +566,7 @@ function resumeWait(){if(!G)return;G.waiting=false;G.judgeIn=null;G.affPrev=new 
 function startLive(){
  const s=STAGES[selStage];
  const baseIds=MEMBERS.flatMap(m=>SLOTS[m].filter(Boolean));
- G={stage:s,deck:shuffle(baseIds.map(id=>newInst(id))),hand:[],discard:[],love:0,apF:0,mental:100,protect:0,voltPt:0,hearts:0,attrStage:0,attrSection:0,wideStage:0,wideSection:0,extendStage:0,extendSection:0,heatStage:0,heatSection:0,heartBoostStage:0,heartBoosts:[],attractBoosts:[],recBoosts:[],discId:{},discMem:{},accumDB:0,lttfShots:0,sachiUses:0,tryCount:{},useCount:0,ignition:false,preferMirap:false,section:0,mood:s.mood[0],time:0,lock:0,useCd:0,spUsed:false,playing:true,usage:{},logs:[],history:[{t:0,love:0}],histAcc:0,sel:-1,apAcc:0,beatAcc:0,secAcc:0,waitMode:true,waiting:false,judgeIn:null,affPrev:new Set()};
+ G={stage:s,deck:shuffle(baseIds.map(id=>newInst(id))),hand:[],discard:[],love:0,apF:0,mental:100,protect:0,voltPt:0,hearts:0,attrStage:0,attrSection:0,wideStage:0,wideSection:0,extendStage:0,extendSection:0,heatStage:0,heatSection:0,heartBoostStage:0,heartBoosts:[],attractBoosts:[],recBoosts:[],discId:{},discMem:{},accumDB:0,lttfShots:0,sachiUses:0,tryCount:{},useCount:0,ignition:false,preferMirap:false,section:0,mood:s.mood[0],time:0,lock:0,useCd:0,spUsed:false,playing:true,usage:{},logs:[],history:[{t:0,love:0}],histAcc:0,sel:-1,apAcc:0,beatAcc:0,secAcc:0,waitMode:true,waiting:false,judgeIn:null,affPrev:new Set(),paused:false,detailOff:false};
  const aceIdx=G.deck.findIndex(x=>x.id===aceId);if(aceIdx>=0)G.hand.push(G.deck.splice(aceIdx,1)[0]);
  fillHand();
  const centerMem=cardById(s.spCard).mem;
@@ -567,6 +579,7 @@ function startLive(){
  updateUI();
 }
 function tick(dt){
+ if(G.paused)return;
  if(G.waiting){if(G.useCd>0)G.useCd=Math.max(0,G.useCd-dt);if(G.lock>0)G.lock=Math.max(0,G.lock-dt);updateUI();return}
  G.time+=dt;
  G.beatAcc=(G.beatAcc||0)+dt;G.secAcc=(G.secAcc||0)+dt;G.histAcc=(G.histAcc||0)+dt;
@@ -606,9 +619,10 @@ function msg(t){const p=$("ui-pop");if(p){p.textContent=t;setTimeout(()=>{if(p.t
 function showDetail(){
  const d=$("ui-detail");if(!G||G.sel<0||!G.hand[G.sel]){d.innerHTML="カードをタップで選択、もう一度タップ（または「使う」）で発動します。";d.classList.add("hidden");return}
  const h=G.hand[G.sel];const c=cardById(h.id);const cost=effAp(h);
- d.innerHTML=`<button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>［${c.name}］${c.member}</b> ${c.skill.name}：${c.skill.desc}<br>特性 ${c.trait.name}：${c.trait.desc}${c.sp?`／SP ${c.sp.name}：${c.sp.desc}`:"／SPなし（SIDE専用）"}`;
+ d.innerHTML=`<button class="usebtn" id="btn-detailclose" style="background:#607d8b;margin-left:6px">×</button><button class="usebtn" id="btn-use">使う（AP${cost}）</button><b>［${c.name}］${c.member}</b><br>効果（${c.skill.name}）：${c.skill.desc}<div class="dsep"></div>特性（${c.trait.name}）：${c.trait.desc}<div class="dsep"></div>${c.sp?`SP（${c.sp.name}）：${c.sp.desc}`:"SPなし（SIDE専用）"}`;
  d.classList.remove("hidden");
  $("btn-use").onclick=()=>playCard(G.sel);
+ $("btn-detailclose").onclick=()=>{G.detailOff=true;d.classList.add("hidden")};
 }
 function showPile(which){
  if(!G)return;
@@ -616,6 +630,13 @@ function showPile(which){
  const title=which==="deck"?`山札（残り${list.length}枚）`:`捨て札（${list.length}枚）`;
  const items=list.map(inst=>{const c=cardById(inst.id);return `<div class="pileitem">${faceHTML(c,{w:46,fs:8})}<div class="pilename">${c.member}<br>［${c.name}］</div></div>`}).join("");
  showModal(`<h2>${title}</h2>${list.length?`<div class="pilegrid">${items}</div>`:`<p class="note" style="text-align:center">（なし）</p>`}<button class="btn-main" style="width:100%;margin-top:10px" onclick="hideModal()">閉じる</button>`);
+}
+function useBadge(inst){
+ if(inst.id==="saya_lttf")return "残り"+Math.max(0,3-G.lttfShots);
+ if(inst.id==="sachi")return "残り"+Math.max(0,3-G.sachiUses);
+ if(EXCLUDE_AFTER.includes(inst.id))return "残り1";
+ if(G.ignition&&(inst.id==="ruri_josho"||inst.id==="megu_josho"||inst.id==="hime_josho"))return "IGN残り"+Math.max(0,3-(G.tryCount[inst.id]||0));
+ return null;
 }
 function updateUI(){
  if(!G)return;const s=G.stage;const ap=Math.floor(G.apF);
@@ -636,6 +657,8 @@ function updateUI(){
  $("ui-mood").textContent=`${G.mood>0?"+":""}${G.mood} ${moodName(G.mood)}`;
  $("ui-wait").innerHTML=G.waiting?`<div class="waitband">⏱ WAITING...<button class="waitbtn" id="btn-resume">▶ 再開</button></div>`:"";
  if(G.waiting)$("btn-resume").onclick=resumeWait;
+ $("ui-pause").innerHTML=G.paused?`<div class="pauseband">⏸ 一時停止中</div>`:"";
+ {const pb=$("btn-pause");if(pb)pb.textContent=G.paused?"▶":"⏸"}
  $("ui-ign").innerHTML=G.ignition?`<div class="ignbanner">🔥 イグニッションモード中（みらぱのスキル変化）</div>`:"";
  const wb=$("btn-wait");wb.textContent=G.waitMode?"AUTO WAIT ON":"AUTO WAIT OFF";wb.style.opacity=G.waitMode?"1":".6";
  const spc=cardById(s.spCard);const spb=$("btn-sp");
@@ -643,20 +666,21 @@ function updateUI(){
  spb.disabled=G.spUsed||ap<spc.sp.ap||G.lock>0;
  if(G.sel>=G.hand.length)G.sel=-1;
  const moodCat=G.mood>10?"happy":G.mood<-10?"mellow":"neutral";
- const hsig=G.hand.map(h=>h.id+effAp(h)).join(",")+`|${G.sel}|${G.lock>0}|${moodCat}|${ap}|${G.ignition}`;
+ const hsig=G.hand.map(h=>h.id+effAp(h)).join(",")+`|${G.sel}|${G.lock>0}|${moodCat}|${ap}|${G.ignition}|${G.lttfShots}|${G.sachiUses}|${G.tryCount.ruri_josho||0},${G.tryCount.megu_josho||0},${G.tryCount.hime_josho||0}`;
  if(G._hsig!==hsig){G._hsig=hsig;
   $("ui-hand").classList.remove("n8","n9","n10");if(G.hand.length>=8)$("ui-hand").classList.add(G.hand.length>=10?"n10":G.hand.length>=9?"n9":"n8");
   $("ui-hand").innerHTML=G.hand.map((h,i)=>{const c=cardById(h.id);const cost=effAp(h);
-   return faceHTML(c,{w:70,fs:11,cost,attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${ap<cost||G.lock>0?"dis":"ok"} ${c.mood===moodCat&&ap>=cost&&G.lock<=0?"glow":""} `)}).join("");
+   return faceHTML(c,{w:70,fs:11,cost,badge:useBadge(h),attrs:`data-i="${i}"`,skill:true}).replace('class="face ',`class="face handcard ${i===G.sel?"sel":""} ${ap<cost||G.lock>0?"dis":"ok"} ${c.mood===moodCat&&ap>=cost&&G.lock<=0?"glow":""} `)}).join("");
   document.querySelectorAll(".handcard").forEach(el=>{const i=+el.dataset.i;const n=G.hand.length;setVar(el,"--rot",((i-(n-1)/2)*3.6).toFixed(1)+"deg");setVar(el,"--ty",(Math.pow(Math.abs(i-(n-1)/2),1.4)*2.2).toFixed(1)+"px");el.onclick=()=>{if(G.sel===i){playCard(i)}else{G.sel=i;G._hsig=null;G._dsig=null;updateUI()}}});
  }
  const dsig=`${G.sel}|${G.sel>=0&&G.hand[G.sel]?effAp(G.hand[G.sel]):0}|${G.ignition}`;
- if(G._dsig!==dsig){G._dsig=dsig;showDetail()}
- {const dd=$("ui-detail");if(dd){if(G.sel>=0&&G.hand[G.sel])dd.classList.remove("hidden");else dd.classList.add("hidden")}}
+ if(G._dsig!==dsig){G._dsig=dsig;G.detailOff=false;showDetail()}
+ {const dd=$("ui-detail");if(dd){if(G.sel>=0&&G.hand[G.sel]&&!G.detailOff)dd.classList.remove("hidden");else dd.classList.add("hidden")}}
  drawGraph($("ui-graph"),"live");
  const lg=$("ui-lastlog");if(lg&&G.logs.length)lg.textContent=G.logs[0];
 }
-$("ui-stage").onclick=()=>{if(G&&G.playing){const g=collectHearts(false);if(g>0)msg(`+${g.toLocaleString()}`)}};
+$("ui-stage").onclick=()=>{if(G&&G.playing){if(G.paused){msg("一時停止中です");return}const g=collectHearts(false);if(g>0)msg(`+${g.toLocaleString()}`)}};
+$("btn-pause").onclick=()=>{if(!G||!G.playing)return;G.paused=!G.paused;log(G.paused?"⏸ 一時停止（再開はもう一度押す）":"▶ 再開");updateUI()};
 $("btn-sp").onclick=useSP;
 $("ui-spface").onclick=()=>useSP();
 $("btn-menu").onclick=()=>$("btn-help").click();
